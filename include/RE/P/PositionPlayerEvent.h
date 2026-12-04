@@ -16,9 +16,7 @@ namespace RE
 		};
 
 		// members
-		REX::EnumSet<EVENT_TYPE, std::uint32_t> type;  // 0
-	private:
-		KEEP_FOR_RE()
+		REX::TEnumSet<EVENT_TYPE, std::uint32_t> type;  // 0
 	};
 	static_assert(sizeof(PositionPlayerEvent) == 0x4);
 }

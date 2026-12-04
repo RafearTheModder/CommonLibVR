@@ -2,8 +2,8 @@
 
 #include "RE/B/BSFixedString.h"
 #include "RE/B/BSIntrusiveRefCounted.h"
+#include "RE/B/BSSimpleList.h"
 #include "RE/B/BSString.h"
-#include "RE/B/BSTList.h"
 #include "RE/E/EmotionTypes.h"
 #include "RE/M/MemoryManager.h"
 
@@ -22,20 +22,18 @@ namespace RE
 	{
 	public:
 		// members
-		BSString                                 text;              // 00
-		REX::EnumSet<EmotionType, std::uint32_t> animFaceArchType;  // 10
-		std::uint16_t                            percent;           // 14
-		std::uint16_t                            pad16;             // 16
-		BSFixedString                            voice;             // 18
-		TESIdleForm*                             speakerIdle;       // 20
-		TESIdleForm*                             listenIdle;        // 28
-		BGSSoundDescriptorForm*                  voiceSound;        // 30
-		bool                                     useEmotion;        // 38
-		bool                                     soundLip;          // 39
-		std::uint16_t                            pad3A;             // 3A
-		std::uint32_t                            pad3C;             // 3C
-	private:
-		KEEP_FOR_RE()
+		BSString                                  text;              // 00
+		REX::TEnumSet<EmotionType, std::uint32_t> animFaceArchType;  // 10
+		std::uint16_t                             percent;           // 14
+		std::uint16_t                             pad16;             // 16
+		BSFixedString                             voice;             // 18
+		TESIdleForm*                              speakerIdle;       // 20
+		TESIdleForm*                              listenIdle;        // 28
+		BGSSoundDescriptorForm*                   voiceSound;        // 30
+		bool                                      useEmotion;        // 38
+		bool                                      soundLip;          // 39
+		std::uint16_t                             pad3A;             // 3A
+		std::uint32_t                             pad3C;             // 3C
 	};
 	static_assert(sizeof(DialogueResponse) == 0x40);
 
@@ -68,7 +66,6 @@ namespace RE
 			static REL::Relocation<func_t> func{ RELOCATION_ID(34413, 35220) };
 			return func(this, a_quest, a_topic, a_topicInfo, a_speaker);
 		}
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(DialogueItem) == 0x48);
 }

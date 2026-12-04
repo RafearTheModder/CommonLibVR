@@ -33,25 +33,31 @@ namespace RE
 #else
 		void Unk_03();  // 03 - Multi-runtime
 #endif
+#ifndef SKYRIM_CROSS_VR
 		void Update(BSTSmartPointer<TESCameraState>& a_nextState) override;  // 03/04
 		void GetRotation(NiQuaternion& a_rotation) override;                 // 04/05
 		void GetTranslation(NiPoint3& a_translation) override;               // 05/06
 		void SaveGame(BGSSaveFormBuffer* a_buf) override;                    // 06/07
 		void LoadGame(BGSLoadFormBuffer* a_buf) override;                    // 07/08
 		void Revert(BGSLoadFormBuffer* a_buf) override;                      // 08/09
+#endif
 
 		// override (PlayerInputHandler)
-		bool CanProcess(InputEvent* a_event) override;                                          // 01
-		void ProcessButton(ButtonEvent* a_event, PlayerControlsData* a_movementData) override;  // 04
+		bool CanProcess(InputEvent* a_event) override;  // 01
+#ifdef EXCLUSIVE_SKYRIM_VR
+		void ProcessButton(ButtonEvent* a_event, PlayerControlsData* a_movementData) override;  // 06
+#endif
 
 		// add
-		virtual void SetCameraHandle(RefHandle& a_handle);        // 09/0A - { return; }
-		virtual void Unk_0A(void);                                // 0A/0B - { return; }
-		virtual void ProcessWeaponDrawnChange(bool a_drawn);      // 0B/0C
-		virtual bool GetFreeRotationMode() const;                 // 0C/0D
-		virtual void SetFreeRotationMode(bool a_weaponSheathed);  // 0D/0E
-		virtual void UpdateRotation();                            // 0E/0F
-		virtual void HandleLookInput(const NiPoint2& a_input);    // 0F/10
+		SKYRIM_REL_VR_VIRTUAL void SetCameraHandle(RefHandle& a_handle);        // 09/0A - { return; }
+		SKYRIM_REL_VR_VIRTUAL void Unk_0A(void);                                // 0A/0B - { return; }
+		SKYRIM_REL_VR_VIRTUAL void ProcessWeaponDrawnChange(bool a_drawn);      // 0B/0C
+		SKYRIM_REL_VR_VIRTUAL bool GetFreeRotationMode() const;                 // 0C/0D
+		SKYRIM_REL_VR_VIRTUAL void SetFreeRotationMode(bool a_weaponSheathed);  // 0D/0E
+		SKYRIM_REL_VR_VIRTUAL void UpdateRotation();                            // 0E/0F
+		SKYRIM_REL_VR_VIRTUAL void HandleLookInput(const NiPoint2& a_input);    // 0F/10
+		void                       ResetFreeRotation();
+		void                       UpdateCameraCollision();
 
 		// members
 		NiAVObject*   thirdPersonCameraObj;   // 30
@@ -83,12 +89,6 @@ namespace RE
 		bool          applyOffsets;           // E1
 		std::uint16_t unkE2;                  // E2
 		std::uint32_t unkE4;                  // E4
-	private:
-		KEEP_FOR_RE()
 	};
-#if defined(EXCLUSIVE_SKYRIM_VR)
-	static_assert(sizeof(ThirdPersonState) == 0x100);
-#else
-	static_assert(sizeof(ThirdPersonState) == 0xE8);
-#endif
+	STATIC_ASSERT_SIZE(ThirdPersonState, 0xE8);
 }

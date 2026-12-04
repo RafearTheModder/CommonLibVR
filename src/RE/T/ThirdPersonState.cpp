@@ -49,4 +49,20 @@ namespace RE
 		REL::RelocateVirtual<decltype(&ThirdPersonState::HandleLookInput)>(0x0F, 0x10, this, a_input);
 	}
 #endif
+
+	void ThirdPersonState::ResetFreeRotation()
+	{
+		using func_t = decltype(&ThirdPersonState::ResetFreeRotation);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(49966, 50902) };
+		func(this);
+	}
+
+	void ThirdPersonState::UpdateCameraCollision()
+	{
+		if (REL::Module::IsVR() || REL::Module::IsSE()) {
+			using func_t = decltype(&ThirdPersonState::UpdateCameraCollision);
+			static REL::Relocation<func_t> func{ RELOCATION_ID(49980, 0) };
+			func(this);
+		}
+	}
 }

@@ -4,18 +4,86 @@
 
 namespace RE
 {
-	BSSemaphoreBase::BSSemaphoreBase() :
-		semaphore()
+	BSNonReentrantSpinLock::BSNonReentrantSpinLock() :
+		lock(0)
+	{}
+
+	void BSNonReentrantSpinLock::Lock()
 	{
-		stl::memzero(&semaphore);
-		semaphore = REX::W32::CreateSemaphoreA(nullptr, 0, 40, nullptr);
+		while (REX::W32::InterlockedCompareExchange(&lock, 1, 0)) {
+			REX::W32::Sleep(0);
+		}
+		_mm_mfence();
 	}
+
+	void BSNonReentrantSpinLock::Unlock()
+	{
+		lock = 0;
+		_mm_mfence();
+	}
+
+	BSSemaphoreBase::BSSemaphoreBase(std::int32_t a_initCount, std::int32_t a_maxCount) :
+		semaphore(REX::W32::CreateSemaphoreA(nullptr, a_initCount, a_maxCount, nullptr))
+	{}
 
 	BSSemaphoreBase::~BSSemaphoreBase()
 	{
 		REX::W32::CloseHandle(semaphore);
-		stl::memzero(&semaphore);
 	}
+
+	bool BSSemaphoreBase::Signal()
+	{
+		return REX::W32::ReleaseSemaphore(semaphore, 1, nullptr);
+	}
+
+	std::uint32_t BSSemaphoreBase::Wait()
+	{
+		return REX::W32::WaitForSingleObject(semaphore, 0xFFFFFFFF);
+	}
+
+	BSCountedSemaphore::BSCountedSemaphore(std::int32_t a_initCount, std::int32_t a_maxCount) :
+		BSSemaphoreBase(a_initCount, a_maxCount),
+		count(a_initCount),
+		maxCount(a_maxCount)
+	{}
+
+	bool BSCountedSemaphore::Signal()
+	{
+		const auto result = BSSemaphoreBase::Signal();
+		if (result) {
+			IncCount();
+		}
+		return result;
+	}
+
+	std::uint32_t BSCountedSemaphore::Wait()
+	{
+		const auto result = BSSemaphoreBase::Wait();
+		if (result == 0) {
+			DecCount();
+		}
+		return result;
+	}
+
+	void BSCountedSemaphore::DecCount()
+	{
+		stl::atomic_ref myCount{ count };
+		--myCount;
+	}
+
+	void BSCountedSemaphore::IncCount()
+	{
+		stl::atomic_ref myCount{ count };
+		++myCount;
+	}
+
+	BSSemaphore::BSSemaphore() :
+		BSSemaphoreBase(0, 1)
+	{}
+
+	BSSemaphore::BSSemaphore(std::int32_t a_initCount, std::int32_t a_maxCount) :
+		BSSemaphoreBase(a_initCount, a_maxCount)
+	{}
 
 	BSSpinLock::BSSpinLock() :
 		_owningThread(0),

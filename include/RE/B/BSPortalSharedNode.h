@@ -2,6 +2,7 @@
 
 #include "RE/B/BSTArray.h"
 #include "RE/N/NiNode.h"
+#include "REL/RuntimeDataAccessors.h"
 
 namespace RE
 {
@@ -22,17 +23,25 @@ namespace RE
 		NiObject*     CreateClone(NiCloningProcess& a_cloning) override;  // 17
 #ifndef SKYRIM_CROSS_VR
 		// The following are virtual functions past the point where VR compatibility breaks.
-		void OnVisible(NiCullingProcess& a_process) override;  // 34
+		void OnVisible(NiCullingProcess& a_process, std::int32_t a_alphaGroupIndex) override;  // 34
 #endif
+		struct PORTAL_SHARED_RUNTIME_DATA
+		{
+#define PORTAL_SHARED_RUNTIME_DATA_CONTENT \
+	BSTArray<BSLight*> lights; /* 00 */    \
+	BSPortal*          portal; /* 18 */
+
+			PORTAL_SHARED_RUNTIME_DATA_CONTENT
+		};
+		static_assert(sizeof(PORTAL_SHARED_RUNTIME_DATA) == 0x20);
+
+		RUNTIME_DATA_ACCESSOR_EX(PORTAL_SHARED_RUNTIME_DATA, GetPortalSharedRuntimeData, 0x128, 0x150);
+
 		// members
-		BSTArray<BSLight*> lights;  // 128, VR 150
-		BSPortal*          portal;  // 140, VR 168
-	};
-#if defined(EXCLUSIVE_SKYRIM_FLAT)
-	static_assert(sizeof(BSPortalSharedNode) == 0x148);
-#elif defined(EXCLUSIVE_SKYRIM_VR)
-	static_assert(sizeof(BSPortalSharedNode) == 0x170);
-#else
-	static_assert(sizeof(BSPortalSharedNode) == 0x130);
+#ifndef SKYRIM_CROSS_VR
+		PORTAL_SHARED_RUNTIME_DATA_CONTENT;  // 128, 150
 #endif
+	};
+	STATIC_ASSERT_SIZE(BSPortalSharedNode, 0x148, 0x148, 0x170, 0x110);
 }
+#undef PORTAL_SHARED_RUNTIME_DATA_CONTENT

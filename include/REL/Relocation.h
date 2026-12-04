@@ -267,6 +267,15 @@ namespace REL
 		return safe_write(a_dst, std::addressof(a_data), sizeof(T), a_expected.data(), N);
 	}
 
+	template <std::ranges::contiguous_range R>
+	void safe_write(std::uintptr_t a_dst, R&& a_data)
+	{
+		safe_write(
+			a_dst,
+			std::ranges::data(a_data),
+			std::ranges::size(a_data) * sizeof(std::ranges::range_value_t<R>));
+	}
+
 	template <class T>
 	void safe_write(std::uintptr_t a_dst, std::span<T> a_data)
 	{
@@ -724,7 +733,7 @@ namespace REL
 		void write(const U& a_data)
 			requires(std::same_as<value_type, std::uintptr_t>)
 		{
-			safe_write(address(), std::addressof(a_data), sizeof(T));
+			safe_write(address(), std::addressof(a_data), sizeof(U));
 		}
 
 		template <class U>
@@ -734,32 +743,33 @@ namespace REL
 			safe_write(address(), a_data.data(), a_data.size_bytes());
 		}
 
+		// a_skipSafetyCheck/a_expectedPatchHash/a_loc: see SKSE::Trampoline::write_branch.
 		template <std::size_t N>
-		std::uintptr_t write_branch(const std::uintptr_t a_dst)
+		std::uintptr_t write_branch(const std::uintptr_t a_dst, bool a_skipSafetyCheck = false, std::uint64_t a_expectedPatchHash = 0, std::source_location a_loc = std::source_location::current())
 			requires(std::same_as<value_type, std::uintptr_t>)
 		{
-			return SKSE::GetTrampoline().write_branch<N>(address(), a_dst);
+			return SKSE::GetTrampoline().write_branch<N>(address(), a_dst, a_skipSafetyCheck, a_expectedPatchHash, a_loc);
 		}
 
 		template <std::size_t N, class F>
-		std::uintptr_t write_branch(const F a_dst)
+		std::uintptr_t write_branch(const F a_dst, bool a_skipSafetyCheck = false, std::uint64_t a_expectedPatchHash = 0, std::source_location a_loc = std::source_location::current())
 			requires(std::same_as<value_type, std::uintptr_t>)
 		{
-			return SKSE::GetTrampoline().write_branch<N>(address(), stl::unrestricted_cast<std::uintptr_t>(a_dst));
+			return SKSE::GetTrampoline().write_branch<N>(address(), stl::unrestricted_cast<std::uintptr_t>(a_dst), a_skipSafetyCheck, a_expectedPatchHash, a_loc);
 		}
 
 		template <std::size_t N>
-		std::uintptr_t write_call(const std::uintptr_t a_dst)
+		std::uintptr_t write_call(const std::uintptr_t a_dst, bool a_skipSafetyCheck = false, std::uint64_t a_expectedPatchHash = 0, std::source_location a_loc = std::source_location::current())
 			requires(std::same_as<value_type, std::uintptr_t>)
 		{
-			return SKSE::GetTrampoline().write_call<N>(address(), a_dst);
+			return SKSE::GetTrampoline().write_call<N>(address(), a_dst, a_skipSafetyCheck, a_expectedPatchHash, a_loc);
 		}
 
 		template <std::size_t N, class F>
-		std::uintptr_t write_call(const F a_dst)
+		std::uintptr_t write_call(const F a_dst, bool a_skipSafetyCheck = false, std::uint64_t a_expectedPatchHash = 0, std::source_location a_loc = std::source_location::current())
 			requires(std::same_as<value_type, std::uintptr_t>)
 		{
-			return SKSE::GetTrampoline().write_call<N>(address(), stl::unrestricted_cast<std::uintptr_t>(a_dst));
+			return SKSE::GetTrampoline().write_call<N>(address(), stl::unrestricted_cast<std::uintptr_t>(a_dst), a_skipSafetyCheck, a_expectedPatchHash, a_loc);
 		}
 
 		void write_fill(const std::uint8_t a_value, const std::size_t a_count)
@@ -1013,14 +1023,18 @@ namespace REL
 	 * @param a_vr the memory offset of the member in Skyrim VR.
 	 * @return A reference to the member.
 	 */
+#if defined(_MSC_VER)
+#	pragma warning(push)
+#	pragma warning(disable: 4702)  // unreachable code
+#endif
 	template <class T, class This>
 	[[nodiscard]] inline T& RelocateMember(This* a_self, std::ptrdiff_t a_seAndAE, std::ptrdiff_t a_vr)
 	{
-#pragma warning(push)
-#pragma warning(disable: 4702)  // unreachable code
 		return *reinterpret_cast<T*>(reinterpret_cast<uintptr_t>(a_self) + Relocate(a_seAndAE, a_seAndAE, a_vr));
-#pragma warning(pop)
 	}
+#if defined(_MSC_VER)
+#	pragma warning(pop)
+#endif
 
 	template <class T, class This>
 	[[nodiscard]] inline T& RelocateMember(This* a_self, std::ptrdiff_t offset)

@@ -43,11 +43,11 @@ namespace RE
 		[[nodiscard]] Flag GetSanitizedType() const;
 
 		// members
-		REX::EnumSet<Flag, std::uint8_t> flags;    // 00
-		REX::EnumSet<Type, std::uint8_t> type;     // 01
-		std::uint16_t                    pad02;    // 02
-		std::uint32_t                    pad04;    // 04
-		Teaches                          teaches;  // 08
+		REX::TEnumSet<Flag, std::uint8_t> flags;    // 00
+		REX::TEnumSet<Type, std::uint8_t> type;     // 01
+		std::uint16_t                     pad02;    // 02
+		std::uint32_t                     pad04;    // 04
+		Teaches                           teaches;  // 08
 	};
 	static_assert(sizeof(OBJ_BOOK) == 0x10);
 
@@ -116,8 +116,6 @@ namespace RE
 		OBJ_BOOK       data;                 // 110 - DATA
 		TESObjectSTAT* inventoryModel;       // 120 - INAM
 		TESDescription itemCardDescription;  // 128 - CNAM
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(TESObjectBOOK) == 0x138);
 }

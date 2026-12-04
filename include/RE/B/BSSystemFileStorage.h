@@ -28,9 +28,9 @@ namespace RE
 			};
 
 			// members
-			REX::EnumSet<Error, std::uint32_t> lastError;  // 00
-			std::uint32_t                      pad24;      // 04
-			void*                              handle;     // 08
+			REX::TEnumSet<Error, std::uint32_t> lastError;  // 00
+			std::uint32_t                       pad24;      // 04
+			void*                               handle;     // 08
 		};
 		static_assert(sizeof(Attributes) == 0x10);
 
@@ -52,8 +52,6 @@ namespace RE
 		bool          goodForRead;  // 32
 		std::uint8_t  pad33;        // 33
 		std::uint32_t pad34;        // 34
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(BSSystemFileStorage) == 0x38);
 }

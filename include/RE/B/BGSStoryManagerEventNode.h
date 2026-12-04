@@ -11,11 +11,16 @@ namespace RE
 	{
 		enum class DATA_TYPE
 		{
+			Reference,
+			Form,
+			Location,
+			Integer,
+			Keyword,
 		};
 
-		REX::EnumSet<DATA_TYPE, std::uint32_t> type;      // 00
-		std::uint32_t                          uniqueID;  // 04
-		BSString                               name;      // 08
+		REX::TEnumSet<DATA_TYPE, std::uint32_t> type;      // 00
+		std::uint32_t                           uniqueID;  // 04
+		BSString                                name;      // 08
 	};
 	static_assert(sizeof(BGSStoryEventMember) == 0x18);
 
@@ -29,8 +34,6 @@ namespace RE
 		std::uint8_t                   pad21;        // 21
 		std::uint16_t                  pad22;        // 22
 		std::uint32_t                  pad24;        // 24
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(BGSRegisteredStoryEvent) == 0x28);
 
@@ -61,8 +64,6 @@ namespace RE
 
 		// members
 		const BGSRegisteredStoryEvent* event;  // 60 - ENAM
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(BGSStoryManagerEventNode) == 0x68);
 }

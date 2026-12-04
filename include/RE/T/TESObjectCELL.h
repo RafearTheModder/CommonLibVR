@@ -5,9 +5,11 @@
 #include "RE/B/BSContainer.h"
 #include "RE/B/BSMultiBoundNode.h"
 #include "RE/B/BSPointerHandle.h"
+#include "RE/B/BSSimpleList.h"
 #include "RE/B/BSTArray.h"
 #include "RE/B/BSTHashMap.h"
 #include "RE/B/BSTList.h"
+#include "RE/B/BSTempEffectParticle.h"
 #include "RE/C/Color.h"
 #include "RE/E/ExtraDataList.h"
 #include "RE/F/FormTypes.h"
@@ -17,15 +19,18 @@
 #include "RE/T/TESForm.h"
 #include "RE/T/TESFullName.h"
 #include "RE/T/TESObjectREFR.h"
+#include "REL/RuntimeDataAccessors.h"
 #include "SKSE/Version.h"
 
 namespace RE
 {
+	class BGSTerrainNode;
 	class TESRegionList;
 
 	namespace BGSWaterCollisionManager
 	{
 		class BGSWaterUpdateI;
+		class bhkAutoWater;
 	}
 
 	class BSTempEffectParticle;
@@ -37,10 +42,15 @@ namespace RE
 	class BGSTerrainVisibilityData
 	{
 	public:
+		bool IsNodeVisible(BGSTerrainNode* a_node)
+		{
+			using func_t = bool(BGSTerrainVisibilityData*, BGSTerrainNode*);
+			static REL::Relocation<func_t> func{ RELOCATION_ID(31162, 31973) };
+			return func(this, a_node);
+		}
+
 		// members
 		BSBitField<>* visData;  // 0
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(BGSTerrainVisibilityData) == 0x8);
 
@@ -57,16 +67,16 @@ namespace RE
 		};
 
 		// members
-		std::int32_t                             cellX;          // 00
-		std::int32_t                             cellY;          // 04
-		char*                                    maxHeightData;  // 08
-		BGSTerrainVisibilityData*                lodVisData;     // 10
-		float                                    worldX;         // 18
-		float                                    worldY;         // 1C
-		REX::EnumSet<LandHideFlag, std::uint8_t> landHideFlags;  // 20
-		std::uint8_t                             pad21;          // 21
-		std::uint16_t                            pad22;          // 22
-		std::uint32_t                            pad24;          // 24
+		std::int32_t                              cellX;          // 00
+		std::int32_t                              cellY;          // 04
+		char*                                     maxHeightData;  // 08
+		BGSTerrainVisibilityData*                 lodVisData;     // 10
+		float                                     worldX;         // 18
+		float                                     worldY;         // 1C
+		REX::TEnumSet<LandHideFlag, std::uint8_t> landHideFlags;  // 20
+		std::uint8_t                              pad21;          // 21
+		std::uint16_t                             pad22;          // 22
+		std::uint32_t                             pad24;          // 24
 	};
 	static_assert(sizeof(EXTERIOR_DATA) == 0x28);
 
@@ -75,8 +85,6 @@ namespace RE
 	public:
 		// members
 		BSTArray<BSTSmartPointer<NavMesh>> navMeshes;  // 00
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(NavMeshArray) == 0x18);
 
@@ -89,7 +97,7 @@ namespace RE
 		NiPointer<NiNode>                                    lightMarkerNode;         // 010 - smart ptr
 		NiPointer<NiNode>                                    soundMarkerNode;         // 018 - smart ptr
 		NiPointer<NiNode>                                    multiBoundNode;          // 020 - smart ptr
-		std::uint64_t                                        unk028;                  // 028
+		NiAVObject*                                          waterNode;               // 028 - raw pointer set by BGSAutoWater, not ref-counted
 		std::uint64_t                                        unk030;                  // 030
 		std::uint64_t                                        unk038;                  // 038
 		BSTArray<ObjectRefHandle>                            unk040;                  // 040
@@ -140,6 +148,13 @@ namespace RE
 
 		enum class CellState
 		{
+			kUnloaded = 0,
+			kUnloading = 1,
+			kDataLoaded = 2,
+			kBuilding3D = 3,
+			kUnattached = 4,
+			kDetaching = 5,
+			kAttaching = 6,
 			kAttached = 7
 		};
 
@@ -180,48 +195,50 @@ namespace RE
 		~TESObjectCELL() override;  // 00
 
 		// override (TESForm)
-		void               ClearData() override;                                                                 // 05
-		bool               Load(TESFile* a_mod) override;                                                        // 06
-		TESForm*           CreateDuplicateForm(bool a_createEditorID, void* a_arg2) override;                    // 09 - { return 0; }
-		bool               FindInFileFast(TESFile* a_mod) override;                                              // 0C
-		void               SaveGame(BGSSaveFormBuffer* a_buf) override;                                          // 0E
-		void               LoadGame(BGSLoadFormBuffer* a_buf) override;                                          // 0F
-		void               Revert(BGSLoadFormBuffer* a_buf) override;                                            // 12
-		void               InitItemImpl() override;                                                              // 13
-		void               GetFormDetailedString(char* a_buf, std::uint32_t a_bufLen) override;                  // 16
-		void               SetAltered(bool a_set) override;                                                      // 24
-		bool               BelongsInGroup(FORM* a_form, bool a_allowParentGroups, bool a_currentOnly) override;  // 30
-		void               CreateGroupData(FORM* a_form, FORM_GROUP* a_group) override;                          // 31
-		const char*        GetFormEditorID() const override;                                                     // 32
-		bool               SetFormEditorID(const char* a_str) override;                                          // 33
-		[[nodiscard]] bool IsParentForm() override;                                                              // 34 - { return true; }
-		[[nodiscard]] bool IsFormTypeChild(FormType a_type) override;                                            // 36
+		void        ClearData() override;                                                                               // 05
+		bool        Load(TESFile* a_mod) override;                                                                      // 06
+		TESForm*    CreateDuplicateForm(bool a_createEditorID, NiTPointerMap<TESForm*, TESForm*>* a_copyMap) override;  // 09 - { return 0; }
+		bool        FindInFileFast(TESFile* a_mod) override;                                                            // 0C
+		void        SaveGame(BGSSaveFormBuffer* a_buf) override;                                                        // 0E
+		void        LoadGame(BGSLoadFormBuffer* a_buf) override;                                                        // 0F
+		void        Revert(BGSLoadFormBuffer* a_buf) override;                                                          // 12
+		void        InitItemImpl() override;                                                                            // 13
+		void        GetFormDetailedString(char* a_buf, std::uint32_t a_bufLen) override;                                // 16
+		void        SetAltered(bool a_set) override;                                                                    // 24
+		bool        BelongsInGroup(FORM* a_form, bool a_allowParentGroups, bool a_currentOnly) override;                // 30
+		void        CreateGroupData(FORM* a_form, FORM_GROUP* a_group) override;                                        // 31
+		const char* GetFormEditorID() const override;                                                                   // 32
+		bool        SetFormEditorID(const char* a_str) override;                                                        // 33
+		bool        IsParentForm() override;                                                                            // 34 - { return true; }
+		bool        IsFormTypeChild(FormType a_type) override;                                                          // 36
 
-		TESNPC*                      GetActorOwner();
-		bhkWorld*                    GetbhkWorld() const;
-		void                         ForEachReference(std::function<BSContainer::ForEachResult(TESObjectREFR*)> a_callback) const;
-		void                         ForEachReferenceInRange(const NiPoint3& a_origin, float a_radius, std::function<BSContainer::ForEachResult(TESObjectREFR*)> a_callback) const;
-		[[nodiscard]] EXTERIOR_DATA* GetCoordinates();
-		[[nodiscard]] TESFaction*    GetFactionOwner();
-		[[nodiscard]] INTERIOR_DATA* GetLighting();
-		[[nodiscard]] BGSLocation*   GetLocation() const;
-		[[nodiscard]] float          GetNorthRotation();
-		[[nodiscard]] TESForm*       GetOwner();
-		[[nodiscard]] float          GetExteriorWaterHeight() const;
-		[[nodiscard]] TESRegionList* GetRegionList(bool a_createIfMissing);
-		bool                         GetWaterHeight(const NiPoint3& a_pos, float& a_waterHeight);
-		[[nodiscard]] bool           IsAttached() const;
-		[[nodiscard]] bool           IsExteriorCell() const;
-		[[nodiscard]] bool           IsInteriorCell() const;
-		void                         SetActorOwner(TESNPC* a_owner);
-		void                         SetFactionOwner(TESFaction* a_owner);
-		void                         SetFogColor(Color a_near, Color a_far);
-		void                         SetFogPlanes(float a_near, float a_far);
-		void                         SetFogPower(float a_power);
-		void                         SetHandChanged(bool a_changed);
-		void                         SetOwner(TESForm* a_owner);
-		void                         SetPublic(bool a_public);
-		[[nodiscard]] bool           UsesSkyLighting() const;
+		TESNPC*                             GetActorOwner();
+		bhkWorld*                           GetbhkWorld() const;
+		void                                ForEachReference(std::function<BSContainer::ForEachResult(TESObjectREFR*)> a_callback) const;
+		void                                ForEachReferenceInRange(const NiPoint3& a_origin, float a_radius, std::function<BSContainer::ForEachResult(TESObjectREFR*)> a_callback) const;
+		[[nodiscard]] EXTERIOR_DATA*        GetCoordinates();
+		[[nodiscard]] TESFaction*           GetFactionOwner();
+		[[nodiscard]] TESObjectLAND*        GetLand() const;
+		[[nodiscard]] INTERIOR_DATA*        GetLighting();
+		[[nodiscard]] BGSLocation*          GetLocation() const;
+		[[nodiscard]] float                 GetNorthRotation();
+		[[nodiscard]] TESForm*              GetOwner();
+		[[nodiscard]] float                 GetExteriorWaterHeight() const;
+		[[nodiscard]] TESRegionList*        GetRegionList(bool a_createIfMissing);
+		bool                                GetWaterHeight(const NiPoint3& a_pos, float& a_waterHeight);
+		[[nodiscard]] bool                  IsAttached() const;
+		[[nodiscard]] bool                  IsExteriorCell() const;
+		[[nodiscard]] bool                  IsInteriorCell() const;
+		[[nodiscard]] BSTempEffectParticle* PlaceParticleEffect(float a_lifetime, const char* a_modelName, const NiMatrix3& a_normal, const NiPoint3& a_pos, float a_scale, std::uint32_t a_flags, NiAVObject* a_target);
+		void                                SetActorOwner(TESNPC* a_owner);
+		void                                SetFactionOwner(TESFaction* a_owner);
+		void                                SetFogColor(Color a_near, Color a_far);
+		void                                SetFogPlanes(float a_near, float a_far);
+		void                                SetFogPower(float a_power);
+		void                                SetHandChanged(bool a_changed);
+		void                                SetOwner(TESForm* a_owner);
+		void                                SetPublic(bool a_public);
+		[[nodiscard]] bool                  UsesSkyLighting() const;
 
 		struct RUNTIME_DATA
 		{
@@ -233,7 +250,7 @@ namespace RE
 	BSTSet<NiPointer<TESObjectREFR>>                     references;       /* 080, 088 */                                      \
 	TESForm*                                             unk0B0;           /* 0B0, 0B8 - REFR owner of cell? */                \
 	BSTArray<TESObjectREFR*>                             objectList;       /* 0B8, 0C0 - persistent */                         \
-	BSTArray<void*>                                      unk0D0;           /* 0D0, 0D8 */                                      \
+	BSTArray<BGSWaterCollisionManager::bhkAutoWater*>    autoWaterObjects; /* 0D0, 0D8 */                                      \
 	BSTArray<BGSWaterCollisionManager::BGSWaterUpdateI*> waterObjects;     /* 0E8, 0F0 */                                      \
 	BSTArray<void*>                                      unk100;           /* 100, 108 */                                      \
 	mutable BSSpinLock                                   spinLock;         /* 118, 120 */                                      \
@@ -245,35 +262,51 @@ namespace RE
 			RUNTIME_DATA_CONTENT
 		};
 
-		[[nodiscard]] inline RUNTIME_DATA& GetRuntimeData() noexcept
+		RUNTIME_DATA_ACCESSOR_VERSIONED(RUNTIME_DATA, SKSE::RUNTIME_SSE_1_6_629, 0x60, 0x68);
+
+		void AddCellMoppToWorld()
 		{
-			return REL::RelocateMemberIfNewer<RUNTIME_DATA>(SKSE::RUNTIME_SSE_1_6_629, this, 0x60, 0x68);
+			using func_t = void(TESObjectCELL*);
+			static REL::Relocation<func_t> func{ RELOCATION_ID(18537, 18996) };
+			func(this);
 		}
 
-		[[nodiscard]] inline const RUNTIME_DATA& GetRuntimeData() const noexcept
+		void QueueReferenceLoads()
 		{
-			return REL::RelocateMemberIfNewer<RUNTIME_DATA>(SKSE::RUNTIME_SSE_1_6_629, this, 0x60, 0x68);
+			using func_t = void(TESObjectCELL*);
+			static REL::Relocation<func_t> func{ RELOCATION_ID(18592, 19061) };
+			func(this);
+		}
+
+		BSFadeNode* InitReferenceFade(TESObjectREFR* a_ref, bool a_arg2)
+		{
+			using func_t = BSFadeNode*(TESObjectCELL*, TESObjectREFR*, bool);
+			static REL::Relocation<func_t> func{ RELOCATION_ID(19036, 19450) };
+			return func(this, a_ref, a_arg2);
+		}
+
+		void RefreshActors(bool a_arg1, bool a_arg2)
+		{
+			using func_t = void(TESObjectCELL*, bool, bool);
+			static REL::Relocation<func_t> func{ RELOCATION_ID(18577, 19046) };
+			func(this, a_arg1, a_arg2);
 		}
 
 		// members
-		mutable BSSpinLock                    grassCreateLock;  // 030
-		mutable BSSpinLock                    grassTaskLock;    // 038
-		REX::EnumSet<Flag, std::uint16_t>     cellFlags;        // 040
-		std::uint16_t                         cellGameFlags;    // 042
-		REX::EnumSet<CellState, std::uint8_t> cellState;        // 044
-		bool                                  autoWaterLoaded;  // 045
-		bool                                  cellDetached;     // 046
-		std::uint8_t                          pad047;           // 047
-		ExtraDataList                         extraList;        // 048
+		mutable BSSpinLock                     grassCreateLock;  // 030
+		mutable BSSpinLock                     grassTaskLock;    // 038
+		REX::TEnumSet<Flag, std::uint16_t>     cellFlags;        // 040
+		std::uint16_t                          cellGameFlags;    // 042
+		REX::TEnumSet<CellState, std::uint8_t> cellState;        // 044
+		bool                                   autoWaterLoaded;  // 045
+		bool                                   cellDetached;     // 046
+		std::uint8_t                           pad047;           // 047
+		ExtraDataList                          extraList;        // 048
 
-#ifndef ENABLE_SKYRIM_AE
+#if defined(EXCLUSIVE_SKYRIM_SE) || defined(EXCLUSIVE_SKYRIM_VR) || defined(EXCLUSIVE_SKYRIM_AE)
 		RUNTIME_DATA_CONTENT;
 #endif
-	private:
-		KEEP_FOR_RE()
 	};
-#ifndef ENABLE_SKYRIM_AE
-	static_assert(sizeof(TESObjectCELL) == 0x140);
-#endif
+	STATIC_ASSERT_SIZE(TESObjectCELL, 0x140, 0x148, 0x140);
 }
 #undef RUNTIME_DATA_CONTENT

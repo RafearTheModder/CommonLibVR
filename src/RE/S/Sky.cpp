@@ -3,6 +3,8 @@
 #include "RE/T/TESClimate.h"
 #include "RE/T/TESWeather.h"
 
+#include "SkyPrecipitation.h"
+
 namespace RE
 {
 	Sky* Sky::GetSingleton()
@@ -10,6 +12,18 @@ namespace RE
 		using func_t = decltype(&Sky::GetSingleton);
 		static REL::Relocation<func_t> func{ RELOCATION_ID(13789, 13878) };
 		return func();
+	}
+
+	float& Sky::GetLightLODStartFadeSquared() noexcept
+	{
+		static REL::Relocation<float*> distance{ RELOCATION_ID(527668, 414582) };
+		return *distance;
+	}
+
+	float& Sky::GetLightLODEndFadeSquared() noexcept
+	{
+		static REL::Relocation<float*> distance{ RELOCATION_ID(527669, 414583) };
+		return *distance;
 	}
 
 	float Sky::GetSunriseBegin()
@@ -68,6 +82,27 @@ namespace RE
 		return cache;
 	}
 
+	void Sky::FillColorBlend(COLOR_BLEND& a_colorBlend, TESWeather* a_currentWeather, float a_weatherPct, TESWeather::ColorTime& a_time1, TESWeather::ColorTime& a_time2)
+	{
+		using func_t = decltype(&Sky::FillColorBlend);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(25706, 26253) };
+		func(this, a_colorBlend, a_currentWeather, a_weatherPct, a_time1, a_time2);
+	}
+
+	void Sky::FillColorBlendColors(COLOR_BLEND& a_colorBlend, TESWeather* a_currentWeather, TESWeather* a_lastWeather, TESWeather::ColorType a_colorType, TESWeather::ColorTime& a_time1, TESWeather::ColorTime& a_time2)
+	{
+		if (a_currentWeather) {
+			a_colorBlend.RGBVal[0] = a_currentWeather->colorData[a_colorType][a_time1];
+			a_colorBlend.RGBVal[1] = a_currentWeather->colorData[a_colorType][a_time2];
+			if (a_lastWeather) {
+				a_colorBlend.RGBVal[2] = a_lastWeather->colorData[a_colorType][a_time1];
+				a_colorBlend.RGBVal[3] = a_lastWeather->colorData[a_colorType][a_time2];
+			} else {
+				a_colorBlend.RGBVal[2] = Color();
+			}
+		}
+	}
+
 	void Sky::ForceWeather(TESWeather* a_weather, bool a_override)
 	{
 		using func_t = decltype(&Sky::ForceWeather);
@@ -84,14 +119,12 @@ namespace RE
 
 	bool Sky::IsRaining() const
 	{
-		return (currentWeather && currentWeather->data.flags.any(TESWeather::WeatherDataFlag::kRainy) && (currentWeather->data.precipitationBeginFadeIn * (1.0f / 255.0f) < currentWeatherPct)) ||
-		       (lastWeather && lastWeather->data.flags.any(TESWeather::WeatherDataFlag::kRainy) && (lastWeather->data.precipitationEndFadeOut * (1.0f / 255.0f) + 0.001f > currentWeatherPct));
+		return detail::HasPrecipitation(*this, TESWeather::WeatherDataFlag::kRainy);
 	}
 
 	bool Sky::IsSnowing() const
 	{
-		return (currentWeather && currentWeather->data.flags.any(TESWeather::WeatherDataFlag::kSnow) && (currentWeather->data.precipitationBeginFadeIn * (1.0f / 255.0f) < currentWeatherPct)) ||
-		       (lastWeather && lastWeather->data.flags.any(TESWeather::WeatherDataFlag::kSnow) && (lastWeather->data.precipitationEndFadeOut * (1.0f / 255.0f) + 0.001f > currentWeatherPct));
+		return detail::HasPrecipitation(*this, TESWeather::WeatherDataFlag::kSnow);
 	}
 
 	void Sky::ReleaseWeatherOverride()
@@ -107,6 +140,13 @@ namespace RE
 		using func_t = decltype(&Sky::ResetWeather);
 		static REL::Relocation<func_t> func{ RELOCATION_ID(25695, 26242) };
 		func(this);
+	}
+
+	void Sky::SetColor(NiColor& a_color, COLOR_BLEND* a_colorBlend, float a_addFlash) const
+	{
+		using func_t = decltype(&Sky::SetColor);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(25691, 26238) };
+		func(this, a_color, a_colorBlend, a_addFlash);
 	}
 
 	void Sky::SetWeather(TESWeather* a_weather, bool a_override, bool a_accelerate)

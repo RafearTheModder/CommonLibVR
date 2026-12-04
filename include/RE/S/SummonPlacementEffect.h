@@ -35,7 +35,7 @@ namespace RE
 		void             SaveGame(BGSSaveGameBuffer* a_buf) override;        // 2D
 		void             LoadGame(BGSLoadGameBuffer* a_buf) override;        // 2E
 		void             FinishLoadGame(BGSLoadGameBuffer* a_buf) override;  // 2F
-		void             Init() override;                                    // 36
+		bool             Init() override;                                    // 36
 
 		// override (SimpleAnimationGraphManagerHolder)
 		bool SetupAnimEventSinks(const BSTSmartPointer<BShkbAnimationGraph>& a_animGraph) override;  // 08
@@ -51,8 +51,6 @@ namespace RE
 		BGSLoadGameSubBuffer                   loadedDataSubBuffer;  // 88
 		BSTSmartPointer<BGSArtObjectCloneTask> cloneTask;            // 90
 		bool                                   animationComplete;    // 98
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(SummonPlacementEffect) == 0xA0);
 }

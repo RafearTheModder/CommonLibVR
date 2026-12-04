@@ -32,9 +32,9 @@ namespace RE
 
 		struct CharBreakInfo
 		{
-			wchar_t                                    ch;     // 0
-			REX::EnumSet<BreakInfoFlags, std::uint8_t> flags;  // 2
-			std::uint8_t                               pad3;   // 3
+			wchar_t                                     ch;     // 0
+			REX::TEnumSet<BreakInfoFlags, std::uint8_t> flags;  // 2
+			std::uint8_t                                pad3;   // 3
 		};
 		static_assert(sizeof(CharBreakInfo) == 0x4);
 
@@ -163,9 +163,6 @@ namespace RE
 			{ 0x0FFE5, BreakInfoFlags::kNonTerminatingChar, 0 },
 			{ 0x0FFE6, BreakInfoFlags::kNonTerminatingChar, 0 }
 		};
-
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(GFxWWHelper) == 0x1);
 }

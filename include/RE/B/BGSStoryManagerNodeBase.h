@@ -30,8 +30,8 @@ namespace RE
 			};
 
 			// members
-			REX::EnumSet<NodeFlag, std::uint16_t>  nodeFlags;  // 0
-			REX::EnumSet<QuestFlag, std::uint16_t> questFags;  // 2
+			REX::TEnumSet<NodeFlag, std::uint16_t>  nodeFlags;  // 0
+			REX::TEnumSet<QuestFlag, std::uint16_t> questFags;  // 2
 		};
 		static_assert(sizeof(Flags) == 0x4);
 
@@ -50,8 +50,6 @@ namespace RE
 		std::uint32_t              maxQuests;        // 38 - XNAM
 		Flags                      flags;            // 3C - DNAM
 		TESCondition               conditions;       // 40 - CITC
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(BGSStoryManagerNodeBase) == 0x48);
 }

@@ -467,13 +467,12 @@ namespace RE
 			kHelpWeaponCharge = 264,
 			kHelpFavorites = 265,
 			kKinectHelpFormList = 266,
-			//kHelpFlyingMount = 260,
-			kHelpTargetLock = 267,
-			kHelpSwitchTarget = 268,
+			kHelpFlyingMount = 267,
+			kHelpTargetLock = 268,
 			kHelpAttackTarget = 269,
 			kHelp270 = 270,
 			kHelp271 = 271,
-			kHelp272 = 271,
+			kHelp272 = 272,
 			kHelpSwimming = 273,
 			kHelpArchery = 274,
 			kHelp275 = 275,
@@ -574,7 +573,16 @@ namespace RE
 	};
 	using DEFAULT_OBJECT = DEFAULT_OBJECTS::DEFAULT_OBJECT;
 
-#define MakeDefaultObjectID(se, vr) (se | (vr << 16))
+// IDs pack SE (low 16) + VR (high 16). Single-runtime builds resolve to the
+// concrete index, flagged with 0x40000000 if the object is absent there;
+// SKYRIM_CROSS_VR keeps the packed form for runtime selection.
+#if defined(SKYRIM_CROSS_VR)
+#	define MakeDefaultObjectID(se, vr) (se | (vr << 16))
+#elif defined(EXCLUSIVE_SKYRIM_VR)
+#	define MakeDefaultObjectID(se, vr) (vr ? vr : (se | 0x40000000))
+#else
+#	define MakeDefaultObjectID(se, vr) (se ? se : (vr | 0x40000000))
+#endif
 	enum class DefaultObjectID
 	{
 		kWerewolfSpell = 0,
@@ -824,7 +832,7 @@ namespace RE
 		kHelpBasicEnchanting = MakeDefaultObjectID(243, 250),
 		kHelpBasicSmithingWeapon = MakeDefaultObjectID(244, 251),
 		kHelpBasicSmithingArmor = MakeDefaultObjectID(245, 252),
-		kHelpBasicAlchemy = MakeDefaultObjectID(246, 252),
+		kHelpBasicAlchemy = MakeDefaultObjectID(246, 253),
 		kHelpBarter = MakeDefaultObjectID(247, 254),
 		kHelpLevelingup = MakeDefaultObjectID(248, 255),
 		kHelpSkillsMenu = MakeDefaultObjectID(249, 256),
@@ -838,8 +846,8 @@ namespace RE
 		kHelpWeaponCharge = MakeDefaultObjectID(257, 264),
 		kHelpFavorites = MakeDefaultObjectID(258, 265),
 		kKinectHelpFormList = MakeDefaultObjectID(259, 266),
-		kHelpFlyingMount = MakeDefaultObjectID(260, 0),
-		kHelpTargetLock = MakeDefaultObjectID(261, 267),
+		kHelpFlyingMount = MakeDefaultObjectID(260, 267),
+		kHelpTargetLock = MakeDefaultObjectID(261, 268),
 		kHelpAttackTarget = MakeDefaultObjectID(262, 269),
 		kImagespaceLoadscreen = MakeDefaultObjectID(263, 280),
 		kKeywordWeaponMaterialDaedric = MakeDefaultObjectID(264, 281),
@@ -900,23 +908,23 @@ namespace RE
 		kPotentialFollowerFaction = MakeDefaultObjectID(319, 336),
 		kWerewolfAvailablePerks = MakeDefaultObjectID(320, 337),
 		kVampireAvailablePerks = MakeDefaultObjectID(321, 338),
-		kSurvivalModeToggle = 322,
-		kSurvivalModeEnabled = 323,
-		kSurvivalModeShowOption = 324,
-		kSurvivalTemperature = 325,
-		kSurvivalColdPenalty = 326,
-		kSurvivalHungerPenalty = 327,
-		kSurvivalSleepPenalty = 328,
-		kSurvivalKeywordCold = 329,
-		kSurvivalKeywordWarm = 330,
-		kSurvivalKeywordArmorHands = 331,
-		kSurvivalKeywordClothingHands = 332,
-		kSurvivalKeywordArmorFeet = 333,
-		kSurvivalKeywordClothingFeet = 334,
-		kSurvivalKeywordArmorBody = 335,
-		kSurvivalKeywordClothingBody = 336,
-		kSurvivalKeywordArmorHead = 337,
-		kSurvivalKeywordClothingHead = 338,
+		kSurvivalModeToggle = MakeDefaultObjectID(322, 0),
+		kSurvivalModeEnabled = MakeDefaultObjectID(323, 0),
+		kSurvivalModeShowOption = MakeDefaultObjectID(324, 0),
+		kSurvivalTemperature = MakeDefaultObjectID(325, 0),
+		kSurvivalColdPenalty = MakeDefaultObjectID(326, 0),
+		kSurvivalHungerPenalty = MakeDefaultObjectID(327, 0),
+		kSurvivalSleepPenalty = MakeDefaultObjectID(328, 0),
+		kSurvivalKeywordCold = MakeDefaultObjectID(329, 0),
+		kSurvivalKeywordWarm = MakeDefaultObjectID(330, 0),
+		kSurvivalKeywordArmorHands = MakeDefaultObjectID(331, 0),
+		kSurvivalKeywordClothingHands = MakeDefaultObjectID(332, 0),
+		kSurvivalKeywordArmorFeet = MakeDefaultObjectID(333, 0),
+		kSurvivalKeywordClothingFeet = MakeDefaultObjectID(334, 0),
+		kSurvivalKeywordArmorBody = MakeDefaultObjectID(335, 0),
+		kSurvivalKeywordClothingBody = MakeDefaultObjectID(336, 0),
+		kSurvivalKeywordArmorHead = MakeDefaultObjectID(337, 0),
+		kSurvivalKeywordClothingHead = MakeDefaultObjectID(338, 0),
 		kWerewolfRace = MakeDefaultObjectID(339, 339),
 		kVampireRace = MakeDefaultObjectID(340, 340),
 		kVampireSpells = MakeDefaultObjectID(341, 341),
@@ -941,7 +949,11 @@ namespace RE
 		kKeywordArmorMaterialHeavyStalhrim = MakeDefaultObjectID(360, 360),
 		kKeywordWeaponMaterialNordic = MakeDefaultObjectID(361, 361),
 		kKeywordWeaponMaterialStalhrim = MakeDefaultObjectID(362, 362),
+#if defined(ENABLE_SKYRIM_AE) && !defined(ENABLE_SKYRIM_SE)
+		kModsHelpFormList = MakeDefaultObjectID(365, 363),
+#else
 		kModsHelpFormList = MakeDefaultObjectID(363, 363),
+#endif
 
 		// VR-specific
 		kisJarlChair = MakeDefaultObjectID(0, 184),
@@ -949,7 +961,6 @@ namespace RE
 		isCartTravelPlayer = MakeDefaultObjectID(0, 186),
 		kHelpManualUnknown1 = MakeDefaultObjectID(0, 192),
 		kHelpManualUnknown2 = MakeDefaultObjectID(0, 193),
-		kHelpSwitchTarget = MakeDefaultObjectID(0, 268),
 		kHelp270 = MakeDefaultObjectID(0, 270),
 		kHelp271 = MakeDefaultObjectID(0, 271),
 		kHelp272 = MakeDefaultObjectID(0, 272),
@@ -978,13 +989,13 @@ namespace RE
 	{
 	public:
 		// members
-		const char*                                      name;         // 00
-		REX::EnumSet<FormType, std::uint8_t>             type;         // 08
-		std::uint8_t                                     pad09;        // 09
-		std::uint16_t                                    pad0A;        // 0A
-		char                                             uniqueID[4];  // 0C
-		REX::EnumSet<DEFAULT_OBJECT_TYPE, std::uint32_t> doType;       // 10
-		std::uint32_t                                    pad14;        // 14
+		const char*                                       name;         // 00
+		REX::TEnumSet<FormType, std::uint8_t>             type;         // 08
+		std::uint8_t                                      pad09;        // 09
+		std::uint16_t                                     pad0A;        // 0A
+		char                                              uniqueID[4];  // 0C
+		REX::TEnumSet<DEFAULT_OBJECT_TYPE, std::uint32_t> doType;       // 10
+		std::uint32_t                                     pad14;        // 14
 	};
 	static_assert(sizeof(DEFAULT_OBJECT_DATA) == 0x18);
 
@@ -1021,13 +1032,15 @@ namespace RE
 
 		[[nodiscard]] TESForm* GetObject(DefaultObject a_object) const noexcept
 		{
-			return GetObject(std::to_underlying(a_object));
+			auto obj = const_cast<BGSDefaultObjectManager*>(this)->GetObject(static_cast<DefaultObjectID>(std::to_underlying(a_object)));
+			return obj ? *obj : nullptr;
 		}
 
 		template <class T>
 		[[nodiscard]] T* GetObject(DefaultObject a_object) const noexcept
 		{
-			return GetObject<T>(std::to_underlying(a_object));
+			auto obj = const_cast<BGSDefaultObjectManager*>(this)->GetObject<T>(static_cast<DefaultObjectID>(std::to_underlying(a_object)));
+			return obj ? *obj : nullptr;
 		}
 
 		[[nodiscard]] TESForm* GetObject(std::size_t a_idx) const noexcept
@@ -1052,17 +1065,26 @@ namespace RE
 			return obj && *obj && (*obj)->As<T>() ? reinterpret_cast<T**>(obj) : nullptr;
 		}
 
+		enum class Ae1799Object : std::size_t
+		{
+			kHelpManualNX = 188,
+			kHelpMotionAttackBlock = 264,
+			kHelpMotionBowAiming = 265,
+			kHelpMotionMagicAiming = 266,
+			kHelpMotionLockpicking = 267,
+			kHelpAmiibo = 268,
+		};
+
+		[[nodiscard]] TESForm** GetAe1799Object(Ae1799Object a_object) noexcept;
+
 		[[nodiscard]] bool IsObjectInitialized(DEFAULT_OBJECT a_object) const noexcept
 		{
-			return IsObjectInitialized(std::to_underlying(a_object));
+			return IsObjectInitialized(static_cast<DefaultObjectID>(std::to_underlying(a_object)));
 		}
 
 		[[nodiscard]] bool IsObjectInitialized(DefaultObjectID a_object) const noexcept;
 
-		[[nodiscard]] bool IsObjectInitialized(std::size_t a_idx) const noexcept
-		{
-			return (&REL::RelocateMember<bool>(this, 0xB80, 0xBA8))[a_idx];
-		}
+		[[nodiscard]] bool IsObjectInitialized(std::size_t a_idx) const noexcept;
 
 		[[nodiscard]] static bool SupportsVR(DefaultObjectID a_object) noexcept;
 
@@ -1077,25 +1099,21 @@ namespace RE
 
 		// members
 		TESForm* objects[DEFAULT_OBJECTS::kTotal];  // 020 - DNAM
-#ifndef SKYRIM_CROSS_VR
-		bool          objectInit[DEFAULT_OBJECTS::kTotal];  // B80
-		std::uint32_t padCEC;                               // CEC
-#else
+#if defined(EXCLUSIVE_SKYRIM_SE) || defined(EXCLUSIVE_SKYRIM_VR)
+		// AE moves objectInit between versions, use IsObjectInitialized()
+		bool objectInit[DEFAULT_OBJECTS::kTotal];  // B80, VR BA8
+#elif defined(SKYRIM_CROSS_VR)
 		std::uint8_t unk5D8[0x718];  // 5D8
 #endif
-	private:
-		KEEP_FOR_RE()
 	};
 #if defined(EXCLUSIVE_SKYRIM_VR)
 	static_assert(sizeof(BGSDefaultObjectManager) == 0xD20);
+#elif defined(EXCLUSIVE_SKYRIM_SE)
+	static_assert(sizeof(BGSDefaultObjectManager) == 0xCF0);
+#elif defined(EXCLUSIVE_SKYRIM_AE)
+	static_assert(sizeof(BGSDefaultObjectManager) == 0xB90);  // prefix only, the engine size varies
 #elif defined(EXCLUSIVE_SKYRIM_FLAT)
-#	if defined(EXCLUSIVE_SKYRIM_AE)
-	static_assert(sizeof(BGSDefaultObjectManager) == 0xD08);
-#	elif defined(EXCLUSIVE_SKYRIM_SE)
-	static_assert(sizeof(BGSDefaultObjectManager) == 0xCF0);
-#	else
-	static_assert(sizeof(BGSDefaultObjectManager) == 0xCF0);
-#	endif
+	static_assert(sizeof(BGSDefaultObjectManager) == 0xB80);  // prefix only, the engine size varies
 #else
 	static_assert(sizeof(BGSDefaultObjectManager) == 0xCF0);
 #endif

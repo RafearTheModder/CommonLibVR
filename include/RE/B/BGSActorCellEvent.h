@@ -12,11 +12,8 @@ namespace RE
 			kLeave = 1
 		};
 
-		FormID                                cellID;
-		REX::EnumSet<CellFlag, std::uint32_t> flags;
-
-	private:
-		KEEP_FOR_RE()
+		FormID                                 cellID;
+		REX::TEnumSet<CellFlag, std::uint32_t> flags;
 	};
 	static_assert(sizeof(BGSActorCellEvent) == 0xC);
 }

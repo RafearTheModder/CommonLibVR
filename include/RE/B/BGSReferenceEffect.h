@@ -33,10 +33,10 @@ namespace RE
 		{
 		public:
 			// members
-			BGSArtObject*                     artObject;     // 00
-			TESEffectShader*                  effectShader;  // 08
-			REX::EnumSet<Flag, std::uint32_t> flags;         // 10
-			std::uint32_t                     pad14;         // 14
+			BGSArtObject*                      artObject;     // 00
+			TESEffectShader*                   effectShader;  // 08
+			REX::TEnumSet<Flag, std::uint32_t> flags;         // 10
+			std::uint32_t                      pad14;         // 14
 		};
 		static_assert(sizeof(Data) == 0x18);
 
@@ -50,8 +50,6 @@ namespace RE
 
 		// members
 		Data data;  // 20 - DATA
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(BGSReferenceEffect) == 0x38);
 }

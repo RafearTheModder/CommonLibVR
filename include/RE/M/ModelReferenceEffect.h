@@ -40,7 +40,7 @@ namespace RE
 		TEMP_EFFECT_TYPE GetType() const override;                         // 2C - { return 9; }
 		void             SaveGame(BGSSaveGameBuffer* a_buf) override;      // 2D
 		void             LoadGame(BGSLoadGameBuffer* a_buf) override;      // 2E
-		void             Init() override;                                  // 36
+		bool             Init() override;                                  // 36
 		void             UpdateParentCell(NiAVObject* a_object) override;  // 3A
 		void             UpdatePosition() override;                        // 3B
 		NiAVObject*      GetAttachRoot() override;                         // 3C
@@ -61,10 +61,8 @@ namespace RE
 		BGSArtObject*                          artObject;          // B8
 		BSTSmartPointer<BGSArtObjectCloneTask> cloneTask;          // C0
 		NiPointer<NiAVObject>                  artObject3D;        // C8
-		REX::EnumSet<Flags, std::uint32_t>     flags;              // D0
+		REX::TEnumSet<Flags, std::uint32_t>    flags;              // D0
 		std::uint32_t                          padD4;              // D4
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(ModelReferenceEffect) == 0xD8);
 }

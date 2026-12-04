@@ -123,9 +123,9 @@ namespace RE
 			kLeaveWaterBreath = 102
 		};
 
-		REX::EnumSet<TopicFlag, std::uint8_t>     topicFlags;  // 0
-		REX::EnumSet<DIALOGUE_TYPE, std::uint8_t> type;        // 1
-		REX::EnumSet<Subtype, std::uint16_t>      subtype;     // 2
+		REX::TEnumSet<TopicFlag, std::uint8_t>     topicFlags;  // 0
+		REX::TEnumSet<DIALOGUE_TYPE, std::uint8_t> type;        // 1
+		REX::TEnumSet<Subtype, std::uint16_t>      subtype;     // 2
 	};
 	static_assert(sizeof(DIALOGUE_DATA) == 0x4);
 
@@ -172,8 +172,6 @@ namespace RE
 		std::uint32_t      numTopicInfos;            // 50 - TIFC
 		std::uint32_t      firstFileOffset;          // 54
 		BSFixedString      formEditorID;             // 58
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(TESTopic) == 0x60);
 }

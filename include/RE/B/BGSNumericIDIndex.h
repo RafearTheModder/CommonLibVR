@@ -36,16 +36,14 @@ namespace RE
 			{
 				union
 				{
-					std::uint8_t                      data1;
-					REX::EnumSet<Flags, std::uint8_t> flags;
+					std::uint8_t                       data1;
+					REX::TEnumSet<Flags, std::uint8_t> flags;
 				};                   // 0
 				std::uint8_t data2;  // 1
 				std::uint8_t data3;  // 2
 			};
 			std::uint8_t data[3]{ 0 };
 		};  // 0
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(BGSNumericIDIndex) == 0x3);
 }

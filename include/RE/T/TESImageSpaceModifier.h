@@ -72,12 +72,12 @@ namespace RE
 			using Mode = ImageSpaceModifierInstanceDOF::DepthOfFieldMode;
 
 			// members
-			std::uint32_t                    strength;   // 00
-			std::uint32_t                    distance;   // 04
-			std::uint32_t                    range;      // 08
-			bool                             useTarget;  // 0C
-			REX::EnumSet<Mode, std::uint8_t> flags;      // 0D
-			std::uint16_t                    pad0E;      // 0E
+			std::uint32_t                     strength;   // 00
+			std::uint32_t                     distance;   // 04
+			std::uint32_t                     range;      // 08
+			bool                              useTarget;  // 0C
+			REX::TEnumSet<Mode, std::uint8_t> flags;      // 0D
+			std::uint16_t                     pad0E;      // 0E
 		};
 		static_assert(sizeof(DOF) == 0x10);
 
@@ -213,8 +213,6 @@ namespace RE
 		DOF                            dof;                   // 2B0
 		NiPointer<NiColorInterpolator> motionBlurStrength;    // 2C8 - NAM4
 		BSString                       formEditorID;          // 2D0 - EDID
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(TESImageSpaceModifier) == 0x2E0);
 }

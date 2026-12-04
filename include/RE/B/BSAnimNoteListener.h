@@ -14,16 +14,14 @@ namespace RE
 		{
 		public:
 			// members
-			REX::EnumSet<BSAnimNote::AnimNoteType, std::uint32_t> noteType;  // 00
-			std::uint32_t                                         pad04;     // 04
-			IBSAnimNoteReceiver*                                  receiver;  // 08
+			REX::TEnumSet<BSAnimNote::AnimNoteType, std::uint32_t> noteType;  // 00
+			std::uint32_t                                          pad04;     // 04
+			IBSAnimNoteReceiver*                                   receiver;  // 08
 		};
 		static_assert(sizeof(BSAnimReceiverType) == 0x10);
 
 		// members
 		NiTPrimitiveArray<BSAnimReceiverType*> receivers;  // 00
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(BSAnimNoteListener) == 0x18);
 }

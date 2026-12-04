@@ -10,9 +10,7 @@ namespace RE
 		inline static constexpr auto RTTI = RTTI_bhkBackfaceContactListener;
 		inline static constexpr auto VTABLE = VTABLE_bhkBackfaceContactListener;
 
-		~bhkBackfaceContactListener() override;  // 04
-	private:
-		KEEP_FOR_RE()
+		~bhkBackfaceContactListener() override;  // 03
 	};
 	static_assert(sizeof(bhkBackfaceContactListener) == 0x8);
 }

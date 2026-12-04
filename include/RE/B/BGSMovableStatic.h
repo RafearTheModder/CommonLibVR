@@ -17,7 +17,7 @@ namespace RE
 		};
 
 		// members
-		REX::EnumSet<Flag, std::uint8_t> flags;  // 0
+		REX::TEnumSet<Flag, std::uint8_t> flags;  // 0
 	};
 	static_assert(sizeof(MOVABLE_STATIC_DATA) == 0x1);
 
@@ -62,8 +62,6 @@ namespace RE
 		std::uint8_t            padA9;      // A9
 		std::uint16_t           padAA;      // AA
 		std::uint32_t           padAC;      // AC
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(BGSMovableStatic) == 0xB0);
 }

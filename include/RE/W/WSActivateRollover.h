@@ -7,7 +7,7 @@
 namespace RE
 {
 	class WSActivateRollover :
-		public WorldSpaceMenu  // 40
+		public WorldSpaceMenu  // 00
 	{
 	public:
 		inline static constexpr auto      RTTI = RTTI_WSActivateRollover;
@@ -25,16 +25,8 @@ namespace RE
 		std::uint32_t unk60;  // 60 - Flags of some kind?
 		std::uint32_t unk64;  // 64 - padding?
 		void*         unk68;  // 68
-	private:
-		KEEP_FOR_RE()
 	};
-#	if !defined(ENABLE_SKYRIM_VR)
-	static_assert(sizeof(WSActivateRollover) == 0x68);
-#	elif defined(EXCLUSIVE_SKYRIM_VR)
 	static_assert(sizeof(WSActivateRollover) == 0x70);
-#	else
-	static_assert(sizeof(WSActivateRollover) == 0x58);
-#	endif
 }
 
 #endif

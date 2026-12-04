@@ -43,7 +43,7 @@ namespace RE
 		void         CalcContentStatistics(hkStatisticsCollector* a_collector, const hkClass* a_class) const override;                                          // 02
 		std::int32_t CalcSizeForSpu(const CalcSizeForSpuInput& a_input, std::int32_t a_spuBufferSizeLeft) const override;                                       // 06
 		void         GetAabbImpl(const hkTransform& a_localToWorld, float a_tolerance, hkAabb& a_out) const override;                                           // 07
-		bool         CastRayImpl(const hkpShapeRayCastInput& a_input, hkpShapeRayCastOutput& a_output) const override;                                          // 08
+		hkBool       CastRayImpl(const hkpShapeRayCastInput& a_input, hkpShapeRayCastOutput& a_output) const override;                                          // 08
 		void         CastRayWithCollectorImpl(const hkpShapeRayCastInput& a_input, const hkpCdBody& a_cdBody, hkpRayHitCollector& a_collector) const override;  // 09
 
 		// override (hkpShapeContainer)
@@ -61,8 +61,6 @@ namespace RE
 		hkVector4          aabbHalfExtents;      // 50
 		hkVector4          aabbCenter;           // 60
 		std::uint32_t      enabledChildren[8];   // 70
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(hkpListShape) == 0x90);
 }

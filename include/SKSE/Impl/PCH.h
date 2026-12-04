@@ -1,70 +1,11 @@
 #pragma once
 
-#include <algorithm>
-#include <array>
-#include <bit>
-#include <bitset>
-#include <cassert>
-#include <cmath>
-#include <concepts>
-#include <coroutine>
-#include <cstdarg>
-#include <cstddef>
-#include <cstdint>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <ctime>
-#include <cwchar>
-#include <cwctype>
-#include <exception>
-#include <execution>
-#include <filesystem>
-#include <format>
-#include <fstream>
-#include <functional>
-#include <intrin.h>
-#include <iomanip>
-#include <ios>
-#include <istream>
-#include <iterator>
-#include <limits>
-#include <locale>
-#include <map>
-#include <memory>
-#include <mutex>
-#include <new>
-#include <numbers>
-#include <numeric>
-#include <optional>
-#include <random>
-#include <ranges>
-#include <regex>
-#include <set>
-#include <source_location>
-#include <span>
-#include <sstream>
-#include <stack>
-#include <stdexcept>
-#include <string>
-#include <string_view>
-#include <system_error>
-#include <thread>
-#include <tuple>
-#include <type_traits>
-#include <typeinfo>
-#include <utility>
-#include <variant>
-#include <vector>
-
-static_assert(
-	std::is_integral_v<std::time_t> && sizeof(std::time_t) == sizeof(std::size_t),
-	"wrap std::time_t instead");
-
-#include "REX/REX/Enum.h"
-#include "REX/REX/EnumSet.h"
+#include "REX/BASE.h"
+#include "REX/REX.h"
 #include "REX/W32/KERNEL32.h"
 #include "REX/W32/USER32.h"
+#include <coroutine>
+#include <numbers>
 
 #pragma warning(push)
 #include <spdlog/spdlog.h>
@@ -155,6 +96,47 @@ namespace SKSE
 
 			template <class CharT, std::size_t N>
 			string(const CharT (&)[N]) -> string<CharT, N - 1>;
+
+			template <class CharT, std::size_t N>
+			struct zstring
+			{
+				using char_type = CharT;
+				using pointer = char_type*;
+				using const_pointer = const char_type*;
+				using reference = char_type&;
+				using const_reference = const char_type&;
+				using size_type = std::size_t;
+
+				static constexpr auto npos = static_cast<std::size_t>(-1);
+
+				consteval zstring(const char_type (&a_string)[N]) noexcept
+				{
+					for (size_type i = 0; i < N; ++i) {
+						c[i] = a_string[i];
+					}
+				}
+
+				[[nodiscard]] consteval const_reference operator[](size_type a_pos) const noexcept
+				{
+					assert(a_pos < N);
+					return c[a_pos];
+				}
+
+				[[nodiscard]] consteval const_reference back() const noexcept { return (*this)[size() - 1]; }
+				[[nodiscard]] consteval const_pointer   data() const noexcept { return c; }
+				[[nodiscard]] consteval bool            empty() const noexcept { return this->size() == 0; }
+				[[nodiscard]] consteval const_reference front() const noexcept { return (*this)[0]; }
+				[[nodiscard]] consteval size_type       length() const noexcept { return N - 1; }
+				[[nodiscard]] consteval size_type       size() const noexcept { return length(); }
+
+				template <std::size_t POS = 0, std::size_t COUNT = npos>
+				[[nodiscard]] consteval auto substr() const noexcept
+				{
+					return string < CharT, COUNT != npos ? COUNT : N - 1 - POS > (this->data() + POS);
+				}
+
+				char_type c[N] = {};
+			};
 		}
 
 		template <class EF>
@@ -223,9 +205,9 @@ namespace SKSE
 		template <
 			class E,
 			class U = std::underlying_type_t<E>>
-		class enumeration : public REX::EnumSet<E, U>
+		class enumeration : public REX::TEnumSet<E, U>
 		{
-			using super = REX::EnumSet<E, U>;
+			using super = REX::TEnumSet<E, U>;
 
 		public:
 			using enum_type = E;
@@ -603,7 +585,6 @@ namespace SKSE
 		}
 	}
 }
-
 namespace RE
 {
 	using namespace std::literals;
@@ -616,26 +597,21 @@ namespace REL
 	namespace stl = SKSE::stl;
 }
 
+namespace SKSE
+{
+	using namespace std::literals;
+}
+
 #define RELOCATION_ID(a_se, a_ae) REL::RelocationID(a_se, a_ae)
 #define AE_CHECK(a_version, a_older, a_newer) REL::Module::get().version().compare(a_version) == std::strong_ordering::less ? a_older : a_newer
 
 #include "REL/REL.h"
 
-#include "RE/Offsets.h"
 #include "RE/Offsets_NiRTTI.h"
 #include "RE/Offsets_RTTI.h"
 #include "RE/Offsets_VTABLE.h"
 
 #include "RE/B/BSCoreTypes.h"
 #include "RE/S/SFTypes.h"
-
-#ifdef _DEBUG
-// Generates a concrete function to force the class to be included in the PDB when loading types from PDB for IDA/Ghidra
-#	define KEEP_FOR_RE() \
-		void REdebug(){};
-#else
-// Generates a concrete function to help with RE, does nothing on release builds
-#	define KEEP_FOR_RE()
-#endif
 
 #undef cdecl  // Workaround for Clang.

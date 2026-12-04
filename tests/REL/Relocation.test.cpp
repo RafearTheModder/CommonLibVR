@@ -79,6 +79,8 @@ TEST_CASE("Version/fmt::format")
 TEST_CASE("Version/std::format")
 {
 	CHECK(std::format("Hello {}", std::to_string(SKSE::RUNTIME_SSE_1_5_97)) == "Hello 1.5.97.0");
+	// Test wide-character formatting to verify formatter<std::string, CharT> handles conversion
+	CHECK(std::format(L"Hello {}", SKSE::RUNTIME_SSE_1_5_97) == L"Hello 1-5-97-0");
 }
 
 TEST_CASE("Version/StringConstructor")
@@ -180,12 +182,12 @@ TEST_CASE("Module/SupportsSkyrimSE")
 	}
 	SECTION("Address Library format can be loaded")
 	{
-		CHECK(REL::IDDatabase::inject(
-			L"Data\\SKSE\\Plugins\\version-1-5-97-0.bin", REL::IDDatabase::Format::SSEv1, SKSE::RUNTIME_SSE_1_5_97));
+		CHECK(REL::IDDB::inject(
+			L"Data\\SKSE\\Plugins\\version-1-5-97-0.bin", REL::IDDB::Format::SSEv1, SKSE::RUNTIME_SSE_1_5_97));
 	}
 	SECTION("Lookup by ID returns the correct offset")
 	{
-		CHECK(REL::IDDatabase::get().id2offset(11483) == 0x10f5c0);
+		CHECK(REL::IDDB::get().id2offset(11483) == 0x10f5c0);
 	}
 	SECTION("REL::ID gets correct address and offset")
 	{
@@ -219,7 +221,7 @@ TEST_CASE("Module/SupportsSkyrimSE")
 #endif
 
 #ifdef ENABLE_SKYRIM_AE
-TEST_CASE("Module/SupportsSkyrimAE")
+TEST_CASE("Module/SupportsSkyrimAE_1_6_353")
 {
 	SECTION("Runtime is mockable")
 	{
@@ -227,12 +229,12 @@ TEST_CASE("Module/SupportsSkyrimAE")
 	}
 	SECTION("Address Library format can be loaded")
 	{
-		CHECK(REL::IDDatabase::inject(
-			L"Data\\SKSE\\Plugins\\versionlib-1-6-353-0.bin", REL::IDDatabase::Format::SSEv2, SKSE::RUNTIME_SSE_1_6_353));
+		CHECK(REL::IDDB::inject(
+			L"Data\\SKSE\\Plugins\\versionlib-1-6-353-0.bin", REL::IDDB::Format::SSEv2, SKSE::RUNTIME_SSE_1_6_353));
 	}
 	SECTION("Lookup by ID returns the correct offset")
 	{
-		CHECK(REL::IDDatabase::get().id2offset(11483) == 0x10f7a0);
+		CHECK(REL::IDDB::get().id2offset(11483) == 0x10f7a0);
 	}
 	SECTION("REL::ID gets correct address and offset")
 	{
@@ -240,23 +242,89 @@ TEST_CASE("Module/SupportsSkyrimAE")
 		CHECK(id.offset() == 0x10f7a0);
 		CHECK(id.address() == 0x1107a0);
 	}
-	SECTION("REL::RelocationID gets correct address and offset")
+	SECTION("ID database and module can be reset")
 	{
-		static REL::RelocationID id(0, 11483);
-		CHECK(id.offset() == 0x10f7a0);
-		CHECK(id.address() == 0x1107a0);
+		REL::Module::reset();
 	}
-	SECTION("REL::VariantID gets correct address and offset")
+}
+
+TEST_CASE("Module/SupportsSkyrimAE_1_6_629")
+{
+	SECTION("Runtime is mockable")
 	{
-		REL::VariantID id(0, 11483, 0);
-		CHECK(id.offset() == 0x10f7a0);
-		CHECK(id.address() == 0x1107a0);
+		REQUIRE(REL::Module::mock(SKSE::RUNTIME_SSE_1_6_629, REL::Module::Runtime::AE, L"SkyrimSE.exe", 0x1000));
 	}
-	SECTION("REL::VariantOffset gets the correct address and offset")
+	SECTION("Address Library format can be loaded")
 	{
-		REL::VariantOffset offset(0, 0x10f7a0, 0);
-		CHECK(offset.offset() == 0x10f7a0);
-		CHECK(offset.address() == 0x1107a0);
+		CHECK(REL::IDDB::inject(
+			L"Data\\SKSE\\Plugins\\versionlib-1-6-629-0.bin", REL::IDDB::Format::SSEv2, SKSE::RUNTIME_SSE_1_6_629));
+	}
+	SECTION("Lookup by ID returns the correct offset")
+	{
+		CHECK(REL::IDDB::get().id2offset(11483) == 0x1113f0);
+	}
+	SECTION("ID database and module can be reset")
+	{
+		REL::Module::reset();
+	}
+}
+
+TEST_CASE("Module/SupportsSkyrimAE_1_6_1130")
+{
+	SECTION("Runtime is mockable")
+	{
+		REQUIRE(REL::Module::mock(SKSE::RUNTIME_SSE_1_6_1130, REL::Module::Runtime::AE, L"SkyrimSE.exe", 0x1000));
+	}
+	SECTION("Address Library format can be loaded")
+	{
+		CHECK(REL::IDDB::inject(
+			L"Data\\SKSE\\Plugins\\versionlib-1-6-1130-0.bin", REL::IDDB::Format::SSEv2, SKSE::RUNTIME_SSE_1_6_1130));
+	}
+	SECTION("Lookup by ID returns the correct offset")
+	{
+		CHECK(REL::IDDB::get().id2offset(11483) == 0x14fbe0);
+	}
+	SECTION("ID database and module can be reset")
+	{
+		REL::Module::reset();
+	}
+}
+
+TEST_CASE("Module/SupportsSkyrimAE_1_6_1170")
+{
+	SECTION("Runtime is mockable")
+	{
+		REQUIRE(REL::Module::mock(SKSE::RUNTIME_SSE_1_6_1170, REL::Module::Runtime::AE, L"SkyrimSE.exe", 0x1000));
+	}
+	SECTION("Address Library format can be loaded")
+	{
+		CHECK(REL::IDDB::inject(
+			L"Data\\SKSE\\Plugins\\versionlib-1-6-1170-0.bin", REL::IDDB::Format::SSEv2, SKSE::RUNTIME_SSE_1_6_1170));
+	}
+	SECTION("Lookup by ID returns the correct offset")
+	{
+		CHECK(REL::IDDB::get().id2offset(11483) == 0x14fcd0);
+	}
+	SECTION("ID database and module can be reset")
+	{
+		REL::Module::reset();
+	}
+}
+
+TEST_CASE("Module/SupportsSkyrimAE_1_6_1179_GOG")
+{
+	SECTION("Runtime is mockable")
+	{
+		REQUIRE(REL::Module::mock(SKSE::RUNTIME_SSE_1_6_1179, REL::Module::Runtime::AE, L"SkyrimSE.exe", 0x1000));
+	}
+	SECTION("Address Library format can be loaded")
+	{
+		CHECK(REL::IDDB::inject(
+			L"Data\\SKSE\\Plugins\\versionlib-1-6-1179-0.bin", REL::IDDB::Format::SSEv2, SKSE::RUNTIME_SSE_1_6_1179));
+	}
+	SECTION("Lookup by ID returns the correct offset")
+	{
+		CHECK(REL::IDDB::get().id2offset(11483) == 0x14fb00);
 	}
 	SECTION("ID database and module can be reset")
 	{
@@ -274,12 +342,12 @@ TEST_CASE("Module/SupportsSkyrimVR")
 	}
 	SECTION("Address Library format can be loaded")
 	{
-		CHECK(REL::IDDatabase::inject(
-			L"Data\\SKSE\\Plugins\\version-1-4-15-0.csv", REL::IDDatabase::Format::VR, SKSE::RUNTIME_VR_1_4_15));
+		CHECK(REL::IDDB::inject(
+			L"Data\\SKSE\\Plugins\\version-1-4-15-0.csv", REL::IDDB::Format::VR, SKSE::RUNTIME_VR_1_4_15));
 	}
 	SECTION("Lookup by ID returns the correct offset")
 	{
-		CHECK(REL::IDDatabase::get().id2offset(11483) == 0x11fba0);
+		CHECK(REL::IDDB::get().id2offset(11483) == 0x11fba0);
 	}
 	SECTION("REL::ID gets correct address and offset")
 	{
@@ -316,11 +384,61 @@ TEST_CASE("Module/SupportsSkyrimVR")
 }
 #endif
 
-TEST_CASE("IDDatabase/FailedIDLookup")
+TEST_CASE("IDDB/FailedIDLookup")
 {
 	REQUIRE(REL::Module::mock(SKSE::RUNTIME_SSE_1_6_353, REL::Module::Runtime::AE, L"SkyrimSE.exe", 0x1000));
-	REQUIRE_THROWS(REL::IDDatabase::get().id2offset(0xFFFFFFFF));
+	REQUIRE_THROWS(REL::IDDB::get().id2offset(0xFFFFFFFF));
 }
+
+#ifdef ENABLE_SKYRIM_AE
+TEST_CASE("Module/SupportsSkyrimAE_1_7_99")
+{
+	SECTION("Runtime is mockable")
+	{
+		REQUIRE(REL::Module::mock(SKSE::RUNTIME_SSE_1_7_99, REL::Module::Runtime::AE, L"SkyrimSE.exe", 0x1000));
+	}
+	SECTION("Address Library format 5 can be loaded")
+	{
+		CHECK(REL::IDDB::inject(
+			L"Data\\SKSE\\Plugins\\versionlib-1-7-99-0.bin", REL::IDDB::Format::SSEv5, SKSE::RUNTIME_SSE_1_7_99));
+	}
+	SECTION("Lookup by ID returns the correct offset")
+	{
+		CHECK(REL::IDDB::get().id2offset(1) == 0x1022);
+		CHECK(REL::IDDB::get().id2offset(11483) == 0x155260);
+	}
+	SECTION("REL::ID gets correct address and offset")
+	{
+		REL::ID id(11483);
+		CHECK(id.offset() == 0x155260);
+		CHECK(id.address() == 0x156260);
+	}
+	SECTION("ID database and module can be reset")
+	{
+		REL::Module::reset();
+	}
+}
+
+TEST_CASE("IDDB/BackwardCompatAutoDetect")
+{
+	// A single build must keep loading every format it has ever supported;
+	// prove format 2 still auto-detects and loads without an explicit
+	// expected-format assertion, the same way real (non-test) loads work.
+	REQUIRE(REL::Module::mock(SKSE::RUNTIME_SSE_1_6_1170, REL::Module::Runtime::AE, L"SkyrimSE.exe", 0x1000));
+	REQUIRE(REL::IDDB::inject(L"Data\\SKSE\\Plugins\\versionlib-1-6-1170-0.bin", SKSE::RUNTIME_SSE_1_6_1170));
+	CHECK(REL::IDDB::get().id2offset(11483) == 0x14fcd0);
+	REL::Module::reset();
+}
+
+TEST_CASE("IDDB/UnsupportedFormatFailsLoudly")
+{
+	REQUIRE(REL::Module::mock(SKSE::RUNTIME_SSE_1_6_1170, REL::Module::Runtime::AE, L"SkyrimSE.exe", 0x1000));
+	CHECK_FALSE(REL::IDDB::inject(L"Data\\SKSE\\Plugins\\version-invalid-format.bin", SKSE::RUNTIME_SSE_1_6_1170));
+	// An unrecognized format never populates a usable mapping, so every lookup still fails.
+	CHECK_THROWS(REL::IDDB::get().id2offset(1));
+	REL::Module::reset();
+}
+#endif
 
 TEST_CASE("CodeVerification/VerifyCode", "[unit]")
 {

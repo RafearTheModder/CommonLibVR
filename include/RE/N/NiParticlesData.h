@@ -2,6 +2,7 @@
 
 #include "RE/N/NiBound.h"
 #include "RE/N/NiObject.h"
+#include "REL/RuntimeDataAccessors.h"
 
 namespace RE
 {
@@ -15,11 +16,6 @@ namespace RE
 		struct PARTICLES_RUNTIME_DATA
 		{
 #define RUNTIME_DATA_CONTENT                                               \
-	bool          hasRotations;           /* 10, VR 28 */                  \
-	std::uint8_t  unk11;                  /* 11, VR 29 */                  \
-	std::uint16_t maxNumVertices;         /* 12, VR 2A */                  \
-	NiBound       bound;                  /* 14, VR 2C */                  \
-	std::uint32_t pad24;                  /* 24, VR 3C */                  \
 	NiQuaternion* rotations;              /* 28, VR 40 */                  \
 	NiPoint3*     positions;              /* 30, VR 48 */                  \
 	NiColorA*     color;                  /* 38, VR 50 */                  \
@@ -42,7 +38,7 @@ namespace RE
 	std::uint32_t pad8C;                  /* 8C, VR A4 */
 			RUNTIME_DATA_CONTENT
 		};
-		static_assert(sizeof(PARTICLES_RUNTIME_DATA) == 0x80);
+		static_assert(sizeof(PARTICLES_RUNTIME_DATA) == 0x68);
 
 		~NiParticlesData() override;  // 00
 
@@ -57,32 +53,27 @@ namespace RE
 		// add
 		virtual void          SetActiveVertexCount(std::uint16_t a_vertexCount);  // 25
 		virtual std::uint16_t GetActiveVertexCount();                             // 26
-		virtual void          RemoveParticle(std::uint16_t a_particleCount);      // 28
-		virtual void          CalculateNormals();                                 // 29 - { return; }
+		virtual void          RemoveParticle(std::uint16_t a_particleCount);      // 27
+		virtual void          CalculateNormals();                                 // 28 - { return; }
 
-		[[nodiscard]] inline PARTICLES_RUNTIME_DATA& GetParticlesRuntimeData() noexcept
-		{
-			return REL::RelocateMember<PARTICLES_RUNTIME_DATA>(this, 0x10, 0x28);
-		}
+		RUNTIME_DATA_ACCESSOR_EX(PARTICLES_RUNTIME_DATA, GetParticlesRuntimeData, 0x28, 0x40);
 
-		[[nodiscard]] inline const PARTICLES_RUNTIME_DATA& GetParticlesRuntimeData() const noexcept
-		{
-			return REL::RelocateMember<PARTICLES_RUNTIME_DATA>(this, 0x10, 0x28);
-		}
 		// members
-
+		bool          hasRotations;    // 10
+		std::uint8_t  unk11;           // 11
+		std::uint16_t maxNumVertices;  // 12
+		NiBound       bound;           // 14
 #ifndef SKYRIM_CROSS_VR
-		RUNTIME_DATA_CONTENT;
+#	ifdef EXCLUSIVE_SKYRIM_VR
+		NiPoint3      unkVr24;  // 24 - VR inserts a box after bound (compare BSGeometry::VR_MODEL_BOUND_BOX)
+		NiPoint3      unkVr30;  // 30
+		std::uint32_t padVr3C;  // 3C
+#	else
+		std::uint32_t pad24;  // 24
+#	endif
+		RUNTIME_DATA_CONTENT;  // 28, 40
 #endif
-	private:
-		KEEP_FOR_RE()
 	};
-#if defined(EXCLUSIVE_SKYRIM_FLAT)
-	static_assert(sizeof(NiParticlesData) == 0x90);
-#elif defined(EXCLUSIVE_SKYRIM_VR)
-	static_assert(sizeof(NiParticlesData) == 0x90);
-#else
-	static_assert(sizeof(NiParticlesData) == 0x10);
-#endif
+	STATIC_ASSERT_SIZE(NiParticlesData, 0x90, 0x90, 0xA8, 0x28);
 }
 #undef RUNTIME_DATA_CONTENT

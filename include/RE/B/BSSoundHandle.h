@@ -39,7 +39,8 @@ namespace RE
 		[[nodiscard]] bool IsPlaying() const;
 		[[nodiscard]] bool IsValid() const;
 		bool               SetFrequency(float a_frequency);
-		bool               SetPosition(NiPoint3 a_pos);
+		bool               SetPosition(float a_x, float a_y, float a_z);
+		bool               SetPosition(const NiPoint3& a_pos);
 		void               SetObjectToFollow(NiAVObject* a_node);
 		void               SetOutputModel(const BSISoundOutputModel* a_outputModel);
 		bool               SetVolume(float a_volume);
@@ -48,13 +49,11 @@ namespace RE
 		bool               Pause();
 
 		// members
-		std::uint32_t                             soundID;        // 00
-		bool                                      assumeSuccess;  // 04
-		std::uint8_t                              pad05;          // 05
-		std::uint16_t                             pad06;          // 06
-		REX::EnumSet<AssumedState, std::uint32_t> state;          // 08
-	private:
-		KEEP_FOR_RE()
+		std::uint32_t                              soundID;        // 00
+		bool                                       assumeSuccess;  // 04
+		std::uint8_t                               pad05;          // 05
+		std::uint16_t                              pad06;          // 06
+		REX::TEnumSet<AssumedState, std::uint32_t> state;          // 08
 	};
 	static_assert(sizeof(BSSoundHandle) == 0xC);
 }

@@ -13,12 +13,10 @@ namespace RE
 		};
 
 		// members
-		float                           capsuleHeight;  // 00
-		float                           capsuleRadius;  // 04
-		hkStringPtr                     fileName;       // 08
-		REX::EnumSet<Type, std::int8_t> type;           // 10
-	private:
-		KEEP_FOR_RE()
+		float                            capsuleHeight;  // 00
+		float                            capsuleRadius;  // 04
+		hkStringPtr                      fileName;       // 08
+		REX::TEnumSet<Type, std::int8_t> type;           // 10
 	};
 	static_assert(sizeof(hkbShapeSetup) == 0x18);
 }

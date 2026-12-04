@@ -27,9 +27,9 @@ namespace RE
 				kSnowy = 1 << 3
 			};
 
-			BGSSoundDescriptorForm*           sound;   // 00
-			REX::EnumSet<Flag, std::uint32_t> flags;   // 08
-			float                             chance;  // 0C
+			BGSSoundDescriptorForm*            sound;   // 00
+			REX::TEnumSet<Flag, std::uint32_t> flags;   // 08
+			float                              chance;  // 0C
 		};
 		static_assert(sizeof(Sound) == 0x10);
 
@@ -49,8 +49,6 @@ namespace RE
 		// members
 		BGSMusicType*    music;   // 10 - RDMO
 		BSTArray<Sound*> sounds;  // 18 - RDSA
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(TESRegionDataSound) == 0x30);
 }

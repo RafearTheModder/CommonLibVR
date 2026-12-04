@@ -24,16 +24,34 @@ namespace RE::CraftingSubMenus
 				~QuitMenuCallback() override;  // 00
 
 				// override (IMessageBoxCallback)
-				void Run(Message a_msg) override;  // 01
+				void operator()(std::uint8_t a_button) override;  // 01
 
 				// members
 				AlchemyMenu* subMenu;  // 10
 			};
 			static_assert(sizeof(QuitMenuCallback) == 0x18);
 
+			class CraftItemCallback : public IMessageBoxCallback
+			{
+			public:
+				inline static constexpr auto RTTI = RTTI_CraftingSubMenus__AlchemyMenu__CraftItemCallback;
+				inline static constexpr auto VTABLE = VTABLE_CraftingSubMenus__AlchemyMenu__CraftItemCallback;
+
+				virtual ~CraftItemCallback();  // 00
+
+				// override (IMessageBoxCallback)
+				void operator()(std::uint8_t a_button) override;  // 01
+
+				// members
+				AlchemyMenu*  subMenu;  // 10
+				std::uint32_t unk18;    // 18
+			};
+			static_assert(sizeof(CraftItemCallback) == 0x20);
+
 			class UsableEffectMap
 			{
 			public:
+				// members
 				std::uint32_t ingredientIndex;               // 00
 				std::uint32_t effectIndex;                   // 04
 				std::uint32_t nextCompatibleEffectMapIndex;  // 08
@@ -43,6 +61,7 @@ namespace RE::CraftingSubMenus
 			class MenuIngredientEntry
 			{
 			public:
+				// members
 				InventoryEntryData* ingredient;       // 00
 				std::uint8_t        effect1FilterID;  // 09
 				std::uint8_t        effect2FilterID;  // 0A
@@ -57,6 +76,7 @@ namespace RE::CraftingSubMenus
 			class PotionCreationData
 			{
 			public:
+				// members
 				BSTArray<UsableEffectMap>      usableEffectsMaps;  // 0
 				BSTArray<MenuIngredientEntry>* ingredientEntries;  // 18
 			};

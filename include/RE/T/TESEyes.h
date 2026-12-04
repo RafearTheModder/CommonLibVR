@@ -42,12 +42,10 @@ namespace RE
 		bool Load(TESFile* a_mod) override;  // 06 - { return true; }
 
 		// members
-		REX::EnumSet<Flag, std::uint8_t> flags;  // 40 - DATA
-		std::uint8_t                     pad41;  // 41
-		std::uint16_t                    pad42;  // 42
-		std::uint32_t                    pad44;  // 44
-	private:
-		KEEP_FOR_RE()
+		REX::TEnumSet<Flag, std::uint8_t> flags;  // 40 - DATA
+		std::uint8_t                      pad41;  // 41
+		std::uint16_t                     pad42;  // 42
+		std::uint32_t                     pad44;  // 44
 	};
 	static_assert(sizeof(TESEyes) == 0x48);
 }

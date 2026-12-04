@@ -44,8 +44,15 @@ namespace RE
 	void MagicCaster::PlayReleaseSound(MagicItem* a_item)
 	{
 		using func_t = decltype(&MagicCaster::PlayReleaseSound);
-		static REL::Relocation<func_t> func{ RELOCATION_ID(33675, 34448) };
+		static REL::Relocation<func_t> func{ RELOCATION_ID(33675, 34455) };
 		return func(this, a_item);
+	}
+
+	bool MagicCaster::ProcessQuickRelease(MagicItem* a_spell, TESObjectREFR* a_target, TESBoundObject* a_source, bool a_loadCast)
+	{
+		using func_t = decltype(&MagicCaster::ProcessQuickRelease);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(33631, 34409) };
+		return func(this, a_spell, a_target, a_source, a_loadCast);
 	}
 
 	void MagicCaster::SetCurrentSpell(MagicItem* a_item)
@@ -58,9 +65,9 @@ namespace RE
 	bool MagicCaster::TestProjectilePlacement(const Effect& a_effect, const bhkPickData& a_pickData)
 	{
 		if (auto baseEffect = a_effect.baseEffect) {
-			if (baseEffect->data.delivery == RE::MagicSystem::Delivery::kTargetLocation) {
+			if (baseEffect->data.delivery == MagicSystem::Delivery::kTargetLocation) {
 				if (baseEffect->data.projectileBase) {
-					if (a_pickData.unkC0) {
+					if (a_pickData.pickFailed) {
 						return false;
 					}
 
@@ -70,9 +77,9 @@ namespace RE
 
 					auto colLayer = a_pickData.rayOutput.rootCollidable->broadPhaseHandle.collisionFilterInfo.GetCollisionLayer();
 
-					if (colLayer != RE::COL_LAYER::kStatic &&
-						colLayer != RE::COL_LAYER::kTerrain &&
-						colLayer != RE::COL_LAYER::kGround) {
+					if (colLayer != COL_LAYER::kStatic &&
+						colLayer != COL_LAYER::kTerrain &&
+						colLayer != COL_LAYER::kGround) {
 						return false;
 					}
 				}

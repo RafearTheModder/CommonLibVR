@@ -29,7 +29,9 @@ namespace RE
 #else
 		void Unk_03();  // 03 - Multi-runtime
 #endif
+#ifndef SKYRIM_CROSS_VR
 		void Update(BSTSmartPointer<TESCameraState>& a_nextState) override;  // 03/04
+#endif
 
 		// members
 		NiMatrix3             rotationMtx;        // 0E8
@@ -43,14 +45,6 @@ namespace RE
 		bool                  useCurrentHeading;  // 134
 		std::uint8_t          pad135;             // 135
 		std::uint16_t         pad136;             // 136
-	private:
-		KEEP_FOR_RE()
 	};
-#if defined(EXCLUSIVE_SKYRIM_FLAT)
-	static_assert(sizeof(BleedoutCameraState) == 0x138);
-#elif defined(EXCLUSIVE_SKYRIM_VR)
-	static_assert(sizeof(BleedoutCameraState) == 0x150);
-#else
-	static_assert(sizeof(BleedoutCameraState) == 0x138);
-#endif
+	STATIC_ASSERT_SIZE(BleedoutCameraState, 0x138);
 }

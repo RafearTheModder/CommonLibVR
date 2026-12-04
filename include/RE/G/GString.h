@@ -74,8 +74,8 @@ namespace RE
 		{
 			DataDescUnion();
 
-			DataDesc*                     data;
-			REX::EnumSet<HeapType, UPInt> heapType;
+			DataDesc*                      data;
+			REX::TEnumSet<HeapType, UPInt> heapType;
 		};
 		static_assert(sizeof(DataDescUnion) == 0x8);
 
@@ -145,8 +145,6 @@ namespace RE
 
 		// members
 		DataDescUnion _dataDesc;  // 0
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(GString) == 0x8);
 }

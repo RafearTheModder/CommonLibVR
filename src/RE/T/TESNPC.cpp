@@ -74,6 +74,15 @@ namespace RE
 		return func(this);
 	}
 
+	float TESNPC::GetBaseScale() const
+	{
+		if (race) {
+			return race->data.height[GetSex()];
+		}
+
+		return 1.f;
+	}
+
 	std::optional<std::uint32_t> TESNPC::GetPerkIndex(BGSPerk* a_perk) const
 	{
 		if (perks) {
@@ -204,6 +213,13 @@ namespace RE
 		using func_t = decltype(&TESNPC::HasOverlays);
 		static REL::Relocation<func_t> func{ RELOCATION_ID(24274, 24790) };
 		return func(this);
+	}
+
+	bool TESNPC::InitWornObject(TESObjectREFR* a_ref, const BSTSmartPointer<BipedAnim>& a_bipedAnim, InventoryEntryData* a_entry)
+	{
+		using func_t = decltype(&TESNPC::InitWornObject);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(24232, 24736) };
+		return func(this, a_ref, a_bipedAnim, a_entry);
 	}
 
 	bool TESNPC::IsInClass(TESClass* a_class) const

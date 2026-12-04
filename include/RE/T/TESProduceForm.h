@@ -4,6 +4,7 @@
 
 namespace RE
 {
+	class TESForm;
 	class BGSSoundDescriptorForm;
 	class TESBoundObject;
 
@@ -34,13 +35,18 @@ namespace RE
 		void ClearDataComponent() override;                   // 02 - { return; }
 		void CopyComponent(BaseFormComponent* rhs) override;  // 03
 
+		void InitComponent(TESForm* a_owner)
+		{
+			using func_t = void(TESProduceForm*, TESForm*);
+			static REL::Relocation<func_t> func{ RELOCATION_ID(14691, 14863) };
+			func(this, a_owner);
+		}
+
 		// members
 		BGSSoundDescriptorForm* harvestSound;                   // 08 - SNAM
 		TESBoundObject*         produceItem;                    // 10 - PFIG
 		std::int8_t             produceChance[SEASON::kTotal];  // 18 - PFPC
 		std::uint32_t           pad1C;                          // 1C
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(TESProduceForm) == 0x20);
 }

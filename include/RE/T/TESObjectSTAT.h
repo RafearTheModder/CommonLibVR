@@ -16,11 +16,11 @@ namespace RE
 		};
 
 		// members
-		float                             materialThresholdAngle;  // 00 - (30 - 120)
-		std::uint32_t                     pad04;                   // 04
-		BGSMaterialObject*                materialObj;             // 08
-		REX::EnumSet<Flag, std::uint32_t> flags;                   // 10
-		std::uint32_t                     pad14;                   // 14
+		float                              materialThresholdAngle;  // 00 - (30 - 120)
+		std::uint32_t                      pad04;                   // 04
+		BGSMaterialObject*                 materialObj;             // 08
+		REX::TEnumSet<Flag, std::uint32_t> flags;                   // 10
+		std::uint32_t                      pad14;                   // 14
 	};
 	static_assert(sizeof(TESObjectSTATData) == 0x18);
 
@@ -70,8 +70,6 @@ namespace RE
 
 		// members
 		TESObjectSTATData data;  // 68 - DNAM
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(TESObjectSTAT) == 0x80);
 }

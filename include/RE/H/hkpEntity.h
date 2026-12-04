@@ -51,11 +51,11 @@ namespace RE
 		{
 		public:
 			// members
-			hkSpuCollisionCallbackUtil*                                 util;         // 00
-			std::uint16_t                                               capacity;     // 08
-			REX::EnumSet<SpuCollisionCallbackEventFilter, std::uint8_t> eventFilter;  // 0A
-			std::uint8_t                                                userFilter;   // 0B
-			std::uint32_t                                               pad0C;        // 0C
+			hkSpuCollisionCallbackUtil*                                  util;         // 00
+			std::uint16_t                                                capacity;     // 08
+			REX::TEnumSet<SpuCollisionCallbackEventFilter, std::uint8_t> eventFilter;  // 0A
+			std::uint8_t                                                 userFilter;   // 0B
+			std::uint32_t                                                pad0C;        // 0C
 		};
 		static_assert(sizeof(SpuCollisionCallback) == 0x10);
 
@@ -128,9 +128,6 @@ namespace RE
 			static REL::Relocation<func_t> func{ RELOCATION_ID(60096, 60849) };
 			return func(this);
 		}
-
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(hkpEntity) == 0x2D0);
 }

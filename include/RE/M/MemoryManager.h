@@ -26,6 +26,45 @@ namespace RE
 		};
 		static_assert(sizeof(ThreadScrapHeap) == 0xA0);
 
+		// untyped core, holds the two relocations once
+		class AutoScrapBufferBase
+		{
+		public:
+			AutoScrapBufferBase(const AutoScrapBufferBase&) = delete;
+			AutoScrapBufferBase& operator=(const AutoScrapBufferBase&) = delete;
+
+			void swap(AutoScrapBufferBase& a_rhs) noexcept { std::swap(_data, a_rhs._data); }
+
+		protected:
+			AutoScrapBufferBase(std::size_t a_size, std::size_t a_alignment)
+			{
+				_data = MemoryManager::GetSingleton()->GetThreadScrapHeap()->Allocate(a_size, a_alignment);
+			}
+
+			~AutoScrapBufferBase()
+			{
+				MemoryManager::GetSingleton()->GetThreadScrapHeap()->Deallocate(_data);
+			}
+
+			void* _data;  // 00
+		};
+		static_assert(sizeof(AutoScrapBufferBase) == 0x8);
+
+		// typed view, T is raw memory only: elements are neither constructed nor destroyed
+		template <class T = std::byte>
+		class AutoScrapBuffer : public AutoScrapBufferBase
+		{
+			static_assert(std::is_trivially_destructible_v<T>, "AutoScrapBuffer never destroys its elements");
+
+		public:
+			explicit AutoScrapBuffer(const std::size_t a_count, const std::size_t a_alignment = alignof(T)) :
+				AutoScrapBufferBase(a_count * sizeof(T), a_alignment)
+			{}
+
+			[[nodiscard]] T* get() const noexcept { return static_cast<T*>(_data); }
+		};
+		static_assert(sizeof(AutoScrapBuffer<>) == 0x8);
+
 		[[nodiscard]] static MemoryManager* GetSingleton()
 		{
 			using func_t = decltype(&MemoryManager::GetSingleton);
@@ -97,10 +136,14 @@ namespace RE
 
 	inline void* malloc(std::size_t a_size)
 	{
+#ifdef ENABLE_COMMONLIBSSE_TESTING
+		return std::malloc(a_size);
+#else
 		auto heap = MemoryManager::GetSingleton();
 		return heap ?
 		           heap->Allocate(a_size, 0, false) :
 		           nullptr;
+#endif
 	}
 
 	template <class T>
@@ -113,6 +156,28 @@ namespace RE
 	inline T* malloc()
 	{
 		return malloc<T>(sizeof(T));
+	}
+
+	// Allocate and zero-initialize a runtime-correctly-sized object.
+	//
+	// For types whose runtime-data members are stripped under SKYRIM_CROSS_VR
+	// (the RUNTIME_DATA_ACCESSOR pattern), sizeof(T) collapses to the small
+	// cross-VR layout while the engine constructor still builds the full object.
+	// A plain malloc<T>() therefore under-allocates and the ctor overflows the
+	// heap. Pass the flat (SE/AE) and VR sizes from the type's STATIC_ASSERT_SIZE
+	// so the allocation matches the running runtime instead.
+	//
+	// Prefer this over malloc<T>() + memset for any self-allocating Create().
+	// See ButtonEvent/NiPointLight::Create(); guards against alandtse/CommonLibSSE-NG#120.
+	template <class T>
+	inline T* malloc_runtime(std::size_t a_flatSize, std::size_t a_vrSize)
+	{
+		const auto size = REL::Module::IsVR() ? a_vrSize : a_flatSize;
+		auto       mem = malloc<T>(size);
+		if (mem) {
+			std::memset(reinterpret_cast<void*>(mem), 0, size);
+		}
+		return mem;
 	}
 
 	inline void* aligned_alloc(std::size_t a_alignment, std::size_t a_size)
@@ -186,10 +251,14 @@ namespace RE
 
 	inline void free(void* a_ptr)
 	{
+#ifdef ENABLE_COMMONLIBSSE_TESTING
+		std::free(a_ptr);
+#else
 		auto heap = MemoryManager::GetSingleton();
 		if (heap) {
 			heap->Deallocate(a_ptr, false);
 		}
+#endif
 	}
 
 	inline void aligned_free(void* a_ptr)
@@ -201,40 +270,76 @@ namespace RE
 	}
 }
 
-#define TES_HEAP_REDEFINE_NEW()                                                                                         \
-	[[nodiscard]] inline void* operator new(std::size_t a_count)                                                        \
-	{                                                                                                                   \
-		const auto mem = RE::malloc(a_count);                                                                           \
-		if (mem) {                                                                                                      \
-			return mem;                                                                                                 \
-		} else {                                                                                                        \
-			stl::report_and_fail("out of memory"sv);                                                                    \
-		}                                                                                                               \
-	}                                                                                                                   \
-                                                                                                                        \
-	[[nodiscard]] inline void* operator new[](std::size_t a_count)                                                      \
-	{                                                                                                                   \
-		const auto mem = RE::malloc(a_count);                                                                           \
-		if (mem) {                                                                                                      \
-			return mem;                                                                                                 \
-		} else {                                                                                                        \
-			stl::report_and_fail("out of memory"sv);                                                                    \
-		}                                                                                                               \
-	}                                                                                                                   \
-                                                                                                                        \
-	[[nodiscard]] constexpr void* operator new(std::size_t, void* a_ptr) noexcept { return a_ptr; }                     \
-	[[nodiscard]] constexpr void* operator new[](std::size_t, void* a_ptr) noexcept { return a_ptr; }                   \
-	[[nodiscard]] constexpr void* operator new(std::size_t, std::align_val_t, void* a_ptr) noexcept { return a_ptr; }   \
-	[[nodiscard]] constexpr void* operator new[](std::size_t, std::align_val_t, void* a_ptr) noexcept { return a_ptr; } \
-                                                                                                                        \
-	inline void operator delete(void* a_ptr) { RE::free(a_ptr); }                                                       \
-	inline void operator delete[](void* a_ptr) { RE::free(a_ptr); }                                                     \
-	inline void operator delete(void* a_ptr, std::align_val_t) { RE::aligned_free(a_ptr); }                             \
-	inline void operator delete[](void* a_ptr, std::align_val_t) { RE::aligned_free(a_ptr); }                           \
-	inline void operator delete(void* a_ptr, std::size_t) { RE::free(a_ptr); }                                          \
-	inline void operator delete[](void* a_ptr, std::size_t) { RE::free(a_ptr); }                                        \
-	inline void operator delete(void* a_ptr, std::size_t, std::align_val_t) { RE::aligned_free(a_ptr); }                \
-	inline void operator delete[](void* a_ptr, std::size_t, std::align_val_t) { RE::aligned_free(a_ptr); }
+#define TES_HEAP_REDEFINE_NEW()                                                                       \
+	[[nodiscard]] inline void* operator new(std::size_t a_count)                                      \
+	{                                                                                                 \
+		const auto mem = RE::malloc(a_count);                                                         \
+		if (mem) {                                                                                    \
+			return mem;                                                                               \
+		} else {                                                                                      \
+			stl::report_and_fail("out of memory"sv);                                                  \
+		}                                                                                             \
+	}                                                                                                 \
+                                                                                                      \
+	[[nodiscard]] inline void* operator new[](std::size_t a_count)                                    \
+	{                                                                                                 \
+		const auto mem = RE::malloc(a_count);                                                         \
+		if (mem) {                                                                                    \
+			return mem;                                                                               \
+		} else {                                                                                      \
+			stl::report_and_fail("out of memory"sv);                                                  \
+		}                                                                                             \
+	}                                                                                                 \
+                                                                                                      \
+	[[nodiscard]] constexpr void* operator new(std::size_t, void* a_ptr) noexcept                     \
+	{                                                                                                 \
+		return a_ptr;                                                                                 \
+	}                                                                                                 \
+	[[nodiscard]] constexpr void* operator new[](std::size_t, void* a_ptr) noexcept                   \
+	{                                                                                                 \
+		return a_ptr;                                                                                 \
+	}                                                                                                 \
+	[[nodiscard]] constexpr void* operator new(std::size_t, std::align_val_t, void* a_ptr) noexcept   \
+	{                                                                                                 \
+		return a_ptr;                                                                                 \
+	}                                                                                                 \
+	[[nodiscard]] constexpr void* operator new[](std::size_t, std::align_val_t, void* a_ptr) noexcept \
+	{                                                                                                 \
+		return a_ptr;                                                                                 \
+	}                                                                                                 \
+                                                                                                      \
+	inline void operator delete(void* a_ptr)                                                          \
+	{                                                                                                 \
+		RE::free(a_ptr);                                                                              \
+	}                                                                                                 \
+	inline void operator delete[](void* a_ptr)                                                        \
+	{                                                                                                 \
+		RE::free(a_ptr);                                                                              \
+	}                                                                                                 \
+	inline void operator delete(void* a_ptr, std::align_val_t)                                        \
+	{                                                                                                 \
+		RE::aligned_free(a_ptr);                                                                      \
+	}                                                                                                 \
+	inline void operator delete[](void* a_ptr, std::align_val_t)                                      \
+	{                                                                                                 \
+		RE::aligned_free(a_ptr);                                                                      \
+	}                                                                                                 \
+	inline void operator delete(void* a_ptr, std::size_t)                                             \
+	{                                                                                                 \
+		RE::free(a_ptr);                                                                              \
+	}                                                                                                 \
+	inline void operator delete[](void* a_ptr, std::size_t)                                           \
+	{                                                                                                 \
+		RE::free(a_ptr);                                                                              \
+	}                                                                                                 \
+	inline void operator delete(void* a_ptr, std::size_t, std::align_val_t)                           \
+	{                                                                                                 \
+		RE::aligned_free(a_ptr);                                                                      \
+	}                                                                                                 \
+	inline void operator delete[](void* a_ptr, std::size_t, std::align_val_t)                         \
+	{                                                                                                 \
+		RE::aligned_free(a_ptr);                                                                      \
+	}
 
 namespace RE
 {
@@ -261,6 +366,23 @@ namespace RE
 		{
 			static_assert(!std::is_trivially_destructible_v<value_type>, "there's no allocation overhead for trivially destructible types");
 			clear();
+		}
+
+		SimpleArray(const SimpleArray&) = delete;
+
+		SimpleArray(SimpleArray&& a_rhs) noexcept :
+			_data(std::exchange(a_rhs._data, nullptr))
+		{}
+
+		SimpleArray& operator=(const SimpleArray&) = delete;
+
+		SimpleArray& operator=(SimpleArray&& a_rhs) noexcept
+		{
+			if (this != std::addressof(a_rhs)) {
+				clear();
+				_data = std::exchange(a_rhs._data, nullptr);
+			}
+			return *this;
 		}
 
 		TES_HEAP_REDEFINE_NEW();

@@ -33,7 +33,7 @@ namespace RE
 		void           CalcContentStatistics(hkStatisticsCollector* a_collector, const hkClass* a_class) const override;                                                                                    // 02
 		hkpPhantomType GetType() const override;                                                                                                                                                            // 06 - { return hkpPhantomType::kCachingShape; }
 		void           AddOverlappingCollidable(hkpCollidable* a_collidable) override;                                                                                                                      // 08
-		bool           IsOverlappingCollidableAdded(const hkpCollidable* a_collidable) override;                                                                                                            // 09
+		hkBool         IsOverlappingCollidableAdded(const hkpCollidable* a_collidable) override;                                                                                                            // 09
 		void           RemoveOverlappingCollidable(hkpCollidable* a_collidable) override;                                                                                                                   // 0A
 		void           EnsureDeterministicOrder() override;                                                                                                                                                 // 0B
 		hkpPhantom*    Clone() const override;                                                                                                                                                              // 0C
@@ -51,8 +51,6 @@ namespace RE
 		std::uint16_t            pad1B2;            // 1B2
 		std::uint32_t            pad1B4;            // 1B4
 		std::uint64_t            pad1B8;            // 1B8
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(hkpCachingShapePhantom) == 0x1C0);
 }

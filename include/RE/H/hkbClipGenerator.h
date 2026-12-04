@@ -3,15 +3,13 @@
 #include "RE/H/hkQsTransform.h"
 #include "RE/H/hkaDefaultAnimationControl.h"
 #include "RE/H/hkbContext.h"
-#include "RE/H/hkbEventBase.h"
+#include "RE/H/hkbEvent.h"
 #include "RE/H/hkbGenerator.h"
 
 namespace RE
 {
 	class hkbEventProperty : public hkbEventBase
 	{
-	private:
-		KEEP_FOR_RE()
 	};
 
 	class hkClipTrigger
@@ -22,8 +20,6 @@ namespace RE
 		bool             relativeToEndOfClip;  // 18
 		bool             acyclic;              // 19
 		bool             isAnnotation;         // 1A
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(hkClipTrigger) == 0x20);
 
@@ -37,8 +33,6 @@ namespace RE
 
 		// members
 		hkArray<hkClipTrigger> triggers;  // 10
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(hkbClipTriggerArray) == 0x20);
 
@@ -65,8 +59,8 @@ namespace RE
 		void Deactivate(const hkbContext& a_context) override;                // 07
 
 		// override (hkbGenerator)
-		void Generate(const hkbContext& a_context) override;    // 17
-		void UpdateSync(const hkbContext& a_context) override;  // 19
+		void Generate(const hkbContext& a_context, const hkbGeneratorOutput** a_activeChildrenOutputs, hkbGeneratorOutput& a_output, float a_timeOffset) override;  // 17
+		void UpdateSync(const hkbContext& a_context, void* a_nodeInfo) override;                                                                                    // 19
 
 		// members
 		hkStringPtr                           animationName;                       // 048
@@ -78,7 +72,7 @@ namespace RE
 		float                                 enforcedDuration;                    // 068
 		float                                 userControlledTimeFraction;          // 06C
 		std::uint16_t                         animationBindingIndex;               // 070
-		REX::EnumSet<PlaybackMode, uint8_t>   mode;                                // 072
+		REX::TEnumSet<PlaybackMode, uint8_t>  mode;                                // 072
 		std::uint8_t                          flags;                               // 073
 		std::uint32_t                         unk74;                               // 074
 		hkArray<hkRefVariant>                 animDatas;                           // 078
@@ -98,8 +92,6 @@ namespace RE
 		bool                                  ignoreStartTime;                     // 105
 		bool                                  pingPongBackward;                    // 106
 		std::uint8_t                          pad107[9];                           // 107
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(hkbClipGenerator) == 0x110);
 }

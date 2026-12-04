@@ -27,13 +27,11 @@ namespace RE
 		void Unk_10(void) override;          // 10
 
 		// add
-		virtual void Unk_11(void);  // 11
+		virtual void AddConditionalItem(BGSProcedureTreeConditionalItem* a_item);  // 11
 
 		// members
 		BSTArray<BGSProcedureTreeConditionalItem*> conditions;  // 10
 		std::uint64_t                              unk28;       // 28
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(BGSProcedureTreeBranch) == 0x30);
 }

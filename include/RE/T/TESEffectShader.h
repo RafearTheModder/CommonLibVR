@@ -169,7 +169,7 @@ namespace RE
 		float particleShaderAnimatedFrameCount;          // 188
 		float particleShaderAnimatedFrameCountVariance;  // 18C
 
-		REX::EnumSet<Flags, std::uint32_t> flags;  // 190
+		REX::TEnumSet<Flags, std::uint32_t> flags;  // 190
 
 		float fillTextureEffectTextureScaleU;  // 194
 		float fillTextureEffectTextureScaleV;  // 198
@@ -210,8 +210,6 @@ namespace RE
 		TESTexture       particlePaletteTexture;  // 200 - NAM9
 		void*            unk210;                  // 210 - smart ptr
 		void*            unk218;                  // 218 - smart ptr
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(TESEffectShader) == 0x220);
 }

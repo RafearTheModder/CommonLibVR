@@ -2,8 +2,8 @@
 
 #include "RE/A/AITimeStamp.h"
 #include "RE/B/BSFixedString.h"
+#include "RE/B/BSSimpleList.h"
 #include "RE/B/BSTHashMap.h"
-#include "RE/B/BSTList.h"
 #include "RE/F/FightReactions.h"
 #include "RE/F/FormTypes.h"
 #include "RE/T/TESForm.h"
@@ -189,6 +189,13 @@ namespace RE
 		[[nodiscard]] bool         TracksCrimes() const;
 		[[nodiscard]] bool         UsesCrimeGoldDefaults() const;
 
+		std::int32_t InitReactions()
+		{
+			using func_t = std::int32_t(TESFaction*);
+			static REL::Relocation<func_t> func{ RELOCATION_ID(24027, 24537) };
+			return func(this);
+		}
+
 		// members
 		BSTHashMap<const TESNPC*, std::uint32_t>* crimeGoldMap;           // 050
 		FACTION_DATA                              data;                   // 058 - DATA
@@ -200,8 +207,6 @@ namespace RE
 		std::int32_t                              minorCrime;             // 0F4
 		AITimeStamp                               resistArrestTimeStamp;  // 0F8
 		float                                     pcEnemyFlagTimeStamp;   // 0FC - current game time in hours
-	private:
-		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(TESFaction) == 0x100);
 }
