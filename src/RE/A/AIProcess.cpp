@@ -4,8 +4,10 @@
 #include "RE/F/FixedStrings.h"
 #include "RE/F/FormTraits.h"
 #include "RE/H/HighProcessData.h"
+#include "RE/I/InventoryEntryData.h"
 #include "RE/M/MiddleHighProcessData.h"
 #include "RE/N/NiAVObject.h"
+#include "RE/P/ProcessType.h"
 #include "SKSE/API.h"
 
 namespace RE
@@ -22,6 +24,13 @@ namespace RE
 		if (high) {
 			high->ClearHeadtrackTarget(HighProcessData::HEAD_TRACK_TYPE::kAction, a_defaultHold);
 		}
+	}
+
+	void AIProcess::ClearFurniture()
+	{
+		using func_t = decltype(&AIProcess::ClearFurniture);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(38773, 39798) };
+		return func(this);
 	}
 
 	void AIProcess::ClearMuzzleFlashes()
@@ -56,6 +65,13 @@ namespace RE
 	TESShout* AIProcess::GetCurrentShout()
 	{
 		return high ? high->currentShout : nullptr;
+	}
+
+	InventoryEntryData* AIProcess::GetCurrentWeapon(bool a_leftHand)
+	{
+		using func_t = decltype(&AIProcess::GetCurrentWeapon);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(38781, 39806) };
+		return func(this, a_leftHand);
 	}
 
 	TESForm* AIProcess::GetEquippedLeftHand()
@@ -139,6 +155,15 @@ namespace RE
 		return package;
 	}
 
+	NiAVObject* AIProcess::GetTorchNode(const BSTSmartPointer<BipedAnim>& a_biped) const
+	{
+		if (middleHigh && a_biped) {
+			return a_biped->root->GetObjectByName(FixedStrings::GetSingleton()->shield);
+		}
+
+		return nullptr;
+	}
+
 	Actor* AIProcess::GetUserData() const
 	{
 		const auto torsoNode = middleHigh ? middleHigh->torsoNode : nullptr;
@@ -211,7 +236,7 @@ namespace RE
 	void AIProcess::SetActorRefraction(float a_refraction)
 	{
 		using func_t = decltype(&AIProcess::SetActorRefraction);
-		REL::Relocation<func_t> func{ REL::ID(5375528368) };
+		static REL::Relocation<func_t> func{ REL::ID(5375528368) };
 		return func(this, a_refraction);
 	}
 #endif

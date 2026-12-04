@@ -32,10 +32,10 @@ namespace RE
 			kSneakAttack = 1 << 11,
 			kIgnoreCritical = 1 << 12,
 			kPredictDamage = 1 << 13,
-			//kPredictBaseDamage = 1 << 14,
 			kBash = 1 << 14,
 			kTimedBash = 1 << 15,
 			kPowerAttack = 1 << 16,
+			kLeftHand = 1 << 17,
 			kMeleeAttack = 1 << 18,
 			kRicochet = 1 << 19,
 			kExplosion = 1 << 20
@@ -72,10 +72,10 @@ namespace RE
 		float                                 pushBack;                // 74
 		float                                 reflectedDamage;         // 78
 		float                                 criticalDamageMult;      // 7C
-		stl::enumeration<Flag, std::uint32_t> flags;                   // 80
+		REX::EnumSet<Flag, std::uint32_t>     flags;                   // 80
 		std::uint32_t                         equipIndex;              // 84
 		ActorValue                            skill;                   // 88
-		std::uint32_t                         damageLimb;              // 8C
+		REX::Enum<BGSBodyPartDefs::LIMB_ENUM> damageLimb;              // 8C
 	private:
 		KEEP_FOR_RE()
 	};

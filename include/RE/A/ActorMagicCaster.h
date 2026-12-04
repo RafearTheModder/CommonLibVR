@@ -67,7 +67,13 @@ namespace RE
 		void                       AdjustActiveEffect(ActiveEffect* a_activeEffect, float a_power, bool a_arg3) override;                                                                  // 1C
 
 		// add
+#ifndef SKYRIMVR
 		virtual void Update(float a_delta);  // 1D
+#else
+		virtual void Unk_ID(void);           // 1D
+		virtual void Unk_IE(void);           // 1E
+		virtual void Update(float a_delta);  // 1F
+#endif
 
 		void CheckAttachCastingArt()
 		{
@@ -77,18 +83,18 @@ namespace RE
 		}
 
 		// members
-		RefAttachTechniqueInput                castingArtData;               // 64
-		NiPointer<BGSArtObjectCloneTask>       cloneTask;                    // B0
-		Actor*                                 actor;                        // B8
-		NiNode*                                magicNode;                    // C0
-		NiPointer<BSLight>                     light;                        // C8
-		InterruptHandler_t*                    interruptHandler;             // D0
-		BGSLoadGameSubBuffer                   loadGameSubBuffer;            // D8
-		BGSArtObject*                          castingArt;                   // E0
-		ReferenceEffectController*             weaponEnchantmentController;  // E8
-		float                                  costCharged;                  // F0
-		MagicSystem::CastingSource             castingSource;                // F4
-		stl::enumeration<Flags, std::uint32_t> flags;                        // F8
+		RefAttachTechniqueInput            castingArtData;               // 64
+		NiPointer<BGSArtObjectCloneTask>   cloneTask;                    // B0
+		Actor*                             actor;                        // B8
+		NiNode*                            magicNode;                    // C0
+		NiPointer<BSLight>                 light;                        // C8
+		InterruptHandler_t*                interruptHandler;             // D0
+		BGSLoadGameSubBuffer               loadGameSubBuffer;            // D8
+		BGSArtObject*                      castingArt;                   // E0
+		ReferenceEffectController*         weaponEnchantmentController;  // E8
+		float                              costCharged;                  // F0
+		MagicSystem::CastingSource         castingSource;                // F4
+		REX::EnumSet<Flags, std::uint32_t> flags;                        // F8
 	private:
 		KEEP_FOR_RE()
 	};

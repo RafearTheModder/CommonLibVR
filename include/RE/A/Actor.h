@@ -2,6 +2,7 @@
 
 #include "RE/A/AITimeStamp.h"
 #include "RE/A/ActiveEffect.h"
+#include "RE/A/ActorLOSLocation.h"
 #include "RE/A/ActorState.h"
 #include "RE/A/ActorValueOwner.h"
 #include "RE/A/ActorValues.h"
@@ -9,9 +10,9 @@
 #include "RE/B/BGSEntryPointPerkEntry.h"
 #include "RE/B/BSPointerHandle.h"
 #include "RE/B/BSPointerHandleSmartPointer.h"
+#include "RE/B/BSSimpleList.h"
 #include "RE/B/BSTArray.h"
 #include "RE/B/BSTEvent.h"
-#include "RE/B/BSTList.h"
 #include "RE/B/BSTSmartPointer.h"
 #include "RE/B/BSTTuple.h"
 #include "RE/D/DetectionPriorities.h"
@@ -37,6 +38,7 @@ namespace RE
 	class bhkCharacterMoveFinishEvent;
 	class BipedAnim;
 	class BSTransformDeltaEvent;
+	class CFilter;
 	class CombatController;
 	class CombatGroup;
 	class ExtraDataList;
@@ -51,6 +53,15 @@ namespace RE
 	struct ActorMotionFeedbackOutput;
 	struct HighProcessData;
 	struct MiddleHighProcessData;
+
+	enum class SKILL_ACTION
+	{
+		kNormalUse = 0,
+		kPowerAttack,
+		kBash,
+		kLockpickSuccess,
+		kLockpickBroken
+	};
 
 	enum class ACTOR_CRITICAL_STAGE
 	{
@@ -294,7 +305,7 @@ namespace RE
 		bool                    UpdateInDialogue(DialogueResponse* a_response, bool a_unused) override;                                                                                                                                               // 04C
 		BGSDialogueBranch*      GetExclusiveBranch() const override;                                                                                                                                                                                  // 04D - { return exclusiveBranch; }
 		void                    SetExclusiveBranch(BGSDialogueBranch* a_branch) override;                                                                                                                                                             // 04E - { exclusiveBranch = a_arg1; }
-		void                    PauseCurrentDialogue(void) override;                                                                                                                                                                                  // 04F
+		void                    StopCurrentDialogue() override;                                                                                                                                                                                       // 04F
 		NiPoint3                GetStartingAngle() const override;                                                                                                                                                                                    // 052
 		NiPoint3                GetStartingLocation() const override;                                                                                                                                                                                 // 053
 		ObjectRefHandle         RemoveItem(TESBoundObject* a_item, std::int32_t a_count, ITEM_REMOVE_REASON a_reason, ExtraDataList* a_extraList, TESObjectREFR* a_moveToRef, const NiPoint3* a_dropLoc = 0, const NiPoint3* a_rotate = 0) override;  // 056
@@ -462,7 +473,7 @@ namespace RE
 		virtual bool                    MoveToMiddleHigh();                                                                                                                                                              // 0F4
 		virtual bool                    HasBeenAttacked() const;                                                                                                                                                         // 0F5
 		virtual void                    SetBeenAttacked(bool a_set);                                                                                                                                                     // 0F6
-		virtual void                    UseSkill(ActorValue a_av, float a_points, TESForm* a_arg3);                                                                                                                      // 0F7 - { return; }
+		virtual void                    UseSkill(ActorValue a_av, float a_points, TESForm* a_advanceObject = nullptr, SKILL_ACTION a_advanceAction = SKILL_ACTION::kNormalUse);                                          // 0F7 - { return; }
 		virtual bool                    IsAtPoint(const NiPoint3& a_point, float a_radius, bool a_expandRadius, bool a_alwaysTestHeight);                                                                                // 0F8
 		virtual bool                    IsInFaction(const TESFaction* faction) const;                                                                                                                                    // 0F9
 		virtual void                    ForEachPerk(PerkEntryVisitor& a_visitor) const;                                                                                                                                  // 0FA
@@ -494,7 +505,7 @@ namespace RE
 		virtual ActorHandle             QLastRiddenMount() const;                                                                                                                                                        // 114 - { return {}; }
 		virtual bool                    CalculateCachedOwnerIsUndead() const;                                                                                                                                            // 115
 		virtual bool                    CalculateCachedOwnerIsNPC() const;                                                                                                                                               // 116
-		virtual void                    Unk_117(void);                                                                                                                                                                   // 117 - { return; }
+		virtual void                    Unk_117(NiPoint3& a_origin);                                                                                                                                                     // 117 - { return; }
 		virtual void                    InitValues();                                                                                                                                                                    // 118
 		virtual const BSFixedString&    GetResponseString() const;                                                                                                                                                       // 119 - { return "ActorResponse"; }
 		virtual void                    ModifyMovementData(float a_delta, NiPoint3& a_arg3, NiPoint3& a_arg4);                                                                                                           // 11A
@@ -630,7 +641,7 @@ namespace RE
 		virtual ActorHandle             QLastRiddenMount() const;                                                                                                                                                        // 116
 		virtual bool                    CalculateCachedOwnerIsUndead() const;                                                                                                                                            // 117 - { return; }
 		virtual bool                    CalculateCachedOwnerIsNPC() const;                                                                                                                                               // 118
-		virtual void                    Unk_119(void);                                                                                                                                                                   // 119 - { return "ActorResponse"; }
+		virtual void                    Unk_117(NiPoint3& a_origin);                                                                                                                                                     // 119 - { return "ActorResponse"; }
 		virtual void                    InitValues();                                                                                                                                                                    // 11A
 		virtual const BSFixedString&    GetResponseString() const;                                                                                                                                                       // 11B
 		virtual void                    ModifyMovementData(float a_delta, NiPoint3& a_arg3, NiPoint3& a_arg4);                                                                                                           // 11C
@@ -661,14 +672,16 @@ namespace RE
 		void                         AddWornOutfit(BGSOutfit* a_outfit, bool a_forceUpdate);
 		void                         AllowBleedoutDialogue(bool a_canTalk);
 		void                         AllowPCDialogue(bool a_talk);
-		void                         CastPermanentMagic(bool a_wornItemEnchantments, bool a_baseSpells, bool a_raceSpells, bool a_everyActorAbility);
+		NiPoint3                     CalculateLOSLocation(ACTOR_LOS_LOCATION a_location);
 		bool                         CanAttackActor(Actor* a_actor);
 		bool                         CanFlyHere() const;
 		bool                         CanOfferServices() const;
 		bool                         CanPickpocket() const;
 		bool                         CanTalkToPlayer() const;
 		bool                         CanUseIdle(TESIdleForm* a_idle) const;
+		void                         CastPermanentMagic(bool a_wornItemEnchantments, bool a_baseSpells, bool a_raceSpells, bool a_everyActorAbility);
 		void                         ClearArrested();
+		void                         ClearDeathState();
 		void                         ClearExpressionOverride();
 		inline void                  ClearExtraArrows() { RemoveExtraArrows3D(); }
 		ActorHandle                  CreateRefHandle();
@@ -677,11 +690,13 @@ namespace RE
 		void                         DispelAlteredStates(RE::EffectArchetype a_exception);
 		void                         DispelWornItemEnchantments();
 		void                         DoReset3D(bool a_updateWeight);
+		bool                         DoDamage(float a_healthDamage, Actor* a_source, bool a_dontAdjustDifficulty);
 		void                         EnableAI(bool a_enable);
 		void                         EndInterruptPackage(bool a_skipDialogue);
 		void                         EvaluatePackage(bool a_immediate = false, bool a_resetAI = false);
 		TESNPC*                      GetActorBase();
 		const TESNPC*                GetActorBase() const;
+		float                        GetActorValueMax(ActorValue a_value) const;
 		float                        GetActorValueModifier(ACTOR_VALUE_MODIFIER a_modifier, ActorValue a_value) const;
 		void                         HandleActorValueModified(ActorValue actorValue, float oldValue, float deltaValue, Actor* source);
 		void                         ModifyActorValue(ACTOR_VALUE_MODIFIER a_modifier, ActorValue a_actorValue, float a_value, Actor* a_source);
@@ -691,7 +706,7 @@ namespace RE
 		InventoryEntryData*          GetAttackingWeapon();
 		const InventoryEntryData*    GetAttackingWeapon() const;
 		bhkCharacterController*      GetCharController() const;
-		std::uint32_t                GetCollisionFilterInfo(std::uint32_t& a_outCollisionFilterInfo);
+		void                         GetCollisionFilterInfo(CFilter& a_outCollisionFilterInfo);
 		NiPointer<Actor>             GetCommandingActor() const;
 		bool                         GetControllingActor(NiPointer<Actor>& a_controllingActor);
 		TESFaction*                  GetCrimeFaction();
@@ -776,8 +791,10 @@ namespace RE
 		bool                         IsPlayerTeammate() const;
 		bool                         IsPowerAttacking() const;
 		bool                         IsProtected() const;
+		bool                         IsRotationAllowed() const;
 		bool                         IsRunning() const;
 		bool                         IsSneaking() const;
+		bool                         IsStaggering() const;
 		[[nodiscard]] bool           IsSummoned() const noexcept;
 		bool                         IsTrespassing() const;
 		void                         KillImmediate();
@@ -785,6 +802,7 @@ namespace RE
 		void                         ProcessVATSAttack(MagicCaster* a_caster, bool a_hasTargetAnim, TESObjectREFR* a_target, bool a_leftHand);
 		void                         RemoveAnimationGraphEventSink(BSTEventSink<BSAnimationGraphEvent>* a_sink) const;
 		void                         RemoveCastScroll(SpellItem* a_spell, MagicSystem::CastingSource a_source);
+		void                         RefreshEquippedActorValueCharge(const RE::TESForm* a_object, const RE::ExtraDataList* a_extraList, bool a_isLeft);
 		void                         RemoveExtraArrows3D();
 		void                         RemoveFromFaction(TESFaction* a_faction);
 		void                         RemoveOutfitItems(BGSOutfit* a_outfit);
@@ -817,65 +835,65 @@ namespace RE
 		void                         SetSelectedSpell(MagicSystem::CastingSource castingSource, MagicItem* selectedSpell);
 
 		// members
-		stl::enumeration<BOOL_BITS, std::uint32_t>            boolBits;                           // 0E0
-		float                                                 updateTargetTimer;                  // 0E4
-		stl::enumeration<ACTOR_CRITICAL_STAGE, std::uint32_t> criticalStage;                      // 0E8
-		std::uint32_t                                         pad0EC;                             // 0EC
-		AIProcess*                                            currentProcess;                     // 0F0
-		ObjectRefHandle                                       dialogueItemTarget;                 // 0F8
-		ActorHandle                                           currentCombatTarget;                // 0FC
-		ActorHandle                                           myKiller;                           // 100
-		float                                                 checkMyDeadBodyTimer;               // 104
-		float                                                 voiceTimer;                         // 108
-		float                                                 underWaterTimer;                    // 10C
-		std::int32_t                                          thiefCrimeStamp;                    // 110
-		std::int32_t                                          actionValue;                        // 114
-		float                                                 timerOnAction;                      // 118
-		std::uint32_t                                         unk11C;                             // 11C
-		NiPoint3                                              editorLocCoord;                     // 120
-		float                                                 editorLocRot;                       // 12C
-		TESForm*                                              editorLocForm;                      // 130
-		BGSLocation*                                          editorLocation;                     // 138
-		ActorMover*                                           actorMover;                         // 140
-		BSTSmartPointer<MovementControllerNPC>                movementController;                 // 148
-		TESPackage*                                           unk150;                             // 150
-		CombatController*                                     combatController;                   // 158
-		TESFaction*                                           vendorFaction;                      // 160
-		AITimeStamp                                           calculateVendorFactionTimer;        // 168
-		EmotionType                                           emotionType;                        // 16C
-		std::uint32_t                                         emotionValue;                       // 170
-		std::uint32_t                                         unk174;                             // 174
-		std::uint32_t                                         unk178;                             // 178
-		std::uint32_t                                         intimidateBribeDayStamp;            // 17C
-		std::uint64_t                                         unk180;                             // 180
-		BSTSmallArray<SpellItem*>                             addedSpells;                        // 188
-		ActorMagicCaster*                                     magicCasters[SlotTypes::kTotal];    // 1A0
-		MagicItem*                                            selectedSpells[SlotTypes::kTotal];  // 1C0
-		TESForm*                                              selectedPower;                      // 1E0
-		std::uint32_t                                         unk1E8;                             // 1E8
-		std::uint32_t                                         pad1EC;                             // 1EC
-		TESRace*                                              race;                               // 1F0
-		float                                                 equippedWeight;                     // 1F8
-		stl::enumeration<BOOL_FLAGS, std::uint32_t>           boolFlags;                          // 1FC
-		ActorValueStorage                                     avStorage;                          // 200
-		BGSDialogueBranch*                                    exclusiveBranch;                    // 220
-		Modifiers                                             healthModifiers;                    // 228
-		Modifiers                                             magickaModifiers;                   // 234
-		Modifiers                                             staminaModifiers;                   // 240
-		Modifiers                                             voicePointsModifiers;               // 24C
-		float                                                 lastUpdate;                         // 258
-		std::uint32_t                                         lastSeenTime;                       // 25C
-		BSTSmartPointer<BipedAnim>                            biped;                              // 260
-		float                                                 armorRating;                        // 268
-		float                                                 armorBaseFactorSum;                 // 26C
-		std::int8_t                                           soundCallBackSet;                   // 271
-		std::uint8_t                                          unk271;                             // 270
-		std::uint8_t                                          unk272;                             // 272
-		std::uint8_t                                          unk273;                             // 273
-		std::uint32_t                                         unk274;                             // 274
-		std::uint64_t                                         unk278;                             // 278
-		std::uint64_t                                         unk280;                             // 280
-		REX::W32::CRITICAL_SECTION                            unk288;                             // 288 - havok related
+		REX::EnumSet<BOOL_BITS, std::uint32_t>            boolBits;                           // 0E0
+		float                                             updateTargetTimer;                  // 0E4
+		REX::EnumSet<ACTOR_CRITICAL_STAGE, std::uint32_t> criticalStage;                      // 0E8
+		std::uint32_t                                     pad0EC;                             // 0EC
+		AIProcess*                                        currentProcess;                     // 0F0
+		ObjectRefHandle                                   dialogueItemTarget;                 // 0F8
+		ActorHandle                                       currentCombatTarget;                // 0FC
+		ActorHandle                                       myKiller;                           // 100
+		float                                             checkMyDeadBodyTimer;               // 104
+		float                                             voiceTimer;                         // 108
+		float                                             underWaterTimer;                    // 10C
+		std::int32_t                                      thiefCrimeStamp;                    // 110
+		std::int32_t                                      actionValue;                        // 114
+		float                                             timerOnAction;                      // 118
+		std::uint32_t                                     unk11C;                             // 11C
+		NiPoint3                                          editorLocCoord;                     // 120
+		float                                             editorLocRot;                       // 12C
+		TESForm*                                          editorLocForm;                      // 130
+		BGSLocation*                                      editorLocation;                     // 138
+		ActorMover*                                       actorMover;                         // 140
+		BSTSmartPointer<MovementControllerNPC>            movementController;                 // 148
+		TESPackage*                                       unk150;                             // 150
+		CombatController*                                 combatController;                   // 158
+		TESFaction*                                       vendorFaction;                      // 160
+		AITimeStamp                                       calculateVendorFactionTimer;        // 168
+		EmotionType                                       emotionType;                        // 16C
+		std::uint32_t                                     emotionValue;                       // 170
+		std::uint32_t                                     unk174;                             // 174
+		std::uint32_t                                     unk178;                             // 178
+		std::uint32_t                                     intimidateBribeDayStamp;            // 17C
+		std::uint64_t                                     unk180;                             // 180
+		BSTSmallArray<SpellItem*>                         addedSpells;                        // 188
+		ActorMagicCaster*                                 magicCasters[SlotTypes::kTotal];    // 1A0
+		MagicItem*                                        selectedSpells[SlotTypes::kTotal];  // 1C0
+		TESForm*                                          selectedPower;                      // 1E0
+		std::uint32_t                                     unk1E8;                             // 1E8
+		std::uint32_t                                     pad1EC;                             // 1EC
+		TESRace*                                          race;                               // 1F0
+		float                                             equippedWeight;                     // 1F8
+		REX::EnumSet<BOOL_FLAGS, std::uint32_t>           boolFlags;                          // 1FC
+		ActorValueStorage                                 avStorage;                          // 200
+		BGSDialogueBranch*                                exclusiveBranch;                    // 220
+		Modifiers                                         healthModifiers;                    // 228
+		Modifiers                                         magickaModifiers;                   // 234
+		Modifiers                                         staminaModifiers;                   // 240
+		Modifiers                                         voicePointsModifiers;               // 24C
+		float                                             lastUpdate;                         // 258
+		std::uint32_t                                     lastSeenTime;                       // 25C
+		BSTSmartPointer<BipedAnim>                        biped;                              // 260
+		float                                             armorRating;                        // 268
+		float                                             armorBaseFactorSum;                 // 26C
+		std::int8_t                                       soundCallBackSet;                   // 271
+		std::uint8_t                                      unk271;                             // 270
+		std::uint8_t                                      unk272;                             // 272
+		std::uint8_t                                      unk273;                             // 273
+		std::uint32_t                                     unk274;                             // 274
+		std::uint64_t                                     unk278;                             // 278
+		std::uint64_t                                     unk280;                             // 280
+		REX::W32::CRITICAL_SECTION                        unk288;                             // 288 - havok related
 
 	private:
 		void        CalculateCurrentVendorFaction() const;

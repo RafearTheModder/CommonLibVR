@@ -26,7 +26,7 @@ namespace RE
 			alignas(0x10) REX::W32::XMFLOAT4X4 projection;  // 00
 			NiPointer<NiCamera>            camera;          // 40
 			NiPointer<BSShaderAccumulator> accumulator;     // 48
-			BSCullingProcess*              cullingProcess;  // 50
+			BSGeometryListCullingProcess*  cullingProcess;  // 50
 			std::uint64_t                  pad58;           // 58
 		};
 		static_assert(sizeof(OcclusionMapData) == 0x60);
@@ -35,7 +35,7 @@ namespace RE
 
 		static NiPoint3 GetDirection()
 		{
-			REL::Relocation<NiPoint3*> precipDirection{ RELOCATION_ID(515509, 401648) };
+			static REL::Relocation<NiPoint3*> precipDirection{ RELOCATION_ID(515509, 401648) };
 			return *precipDirection;
 		}
 

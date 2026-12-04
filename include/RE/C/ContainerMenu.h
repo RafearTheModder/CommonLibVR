@@ -6,6 +6,8 @@
 
 namespace RE
 {
+	class TESObjectREFR;
+
 	struct BottomBar;
 	struct ItemCard;
 	struct ItemList;
@@ -17,6 +19,7 @@ namespace RE
 	{
 	public:
 		inline static constexpr auto      RTTI = RTTI_ContainerMenu;
+		inline static constexpr auto      VTABLE = VTABLE_ContainerMenu;
 		constexpr static std::string_view MENU_NAME = "ContainerMenu";
 
 		enum class ContainerMode : std::uint32_t
@@ -34,8 +37,10 @@ namespace RE
 		UI_MESSAGE_RESULTS ProcessMessage(UIMessage& a_message) override;    // 04
 		void               PostDisplay() override;                           // 06
 
-		[[nodiscard]] ContainerMode    GetContainerMode();
-		[[nodiscard]] static RefHandle GetTargetRefHandle();
+		[[nodiscard]] static ContainerMode GetContainerMode();
+		[[nodiscard]] static RefHandle     GetTargetRefHandle();
+
+		static void OpenMenu(TESObjectREFR* a_target, ContainerMode a_mode);  // If target is owned, kSteal is used instead of kLoot
 
 		// members
 		GFxValue        root;             // 30 - "Menu_mc"

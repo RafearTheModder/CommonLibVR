@@ -33,6 +33,7 @@ namespace RE
 	{
 	public:
 		inline static constexpr auto      RTTI = RTTI_MapMenu;
+		inline static constexpr auto      VTABLE = VTABLE_MapMenu;
 		constexpr static std::string_view MENU_NAME = "MapMenu";
 
 		~MapMenu() override;  // 00
@@ -59,7 +60,7 @@ namespace RE
 		BSTSmartPointer<MapZoomHandler> zoomHandler;           // 00050
 		ObjectRefHandle                 mapMarker;             // 00058
 		LocalMapMenu                    localMapMenu;          // 00060
-		RefHandle                       unk30460;              // 30460
+		RefHandle                       cameraOpeningCenter;   // 30460 - defaults to player ref
 		NiPoint3                        playerMarkerPosition;  // 30464
 		BSTArray<MapMenuMarker>         mapMarkers;            // 30470
 		BSTArray<GFxValue>              markerData;            // 30488
@@ -107,7 +108,7 @@ namespace RE
 		void PlaceMarker()
 		{
 			using func_t = decltype(&MapMenu::PlaceMarker);
-			REL::Relocation<func_t> func{ RELOCATION_ID(52226, 53113) };
+			static REL::Relocation<func_t> func{ RELOCATION_ID(52226, 53113) };
 			return func(this);
 		}
 

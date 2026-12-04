@@ -1,9 +1,9 @@
 #pragma once
 
+#include "RE/B/BSSimpleList.h"
 #include "RE/B/BSString.h"
 #include "RE/B/BSTArray.h"
 #include "RE/B/BSTHashMap.h"
-#include "RE/B/BSTList.h"
 #include "RE/F/FormTypes.h"
 #include "RE/N/NiPoint2.h"
 #include "RE/N/NiSmartPointer.h"
@@ -190,9 +190,9 @@ namespace RE
 		TESObjectCELL*                                                persistentCell;           // 088
 		BGSTerrainManager*                                            terrainManager;           // 090
 		TESClimate*                                                   climate;                  // 098 - CNAM
-		stl::enumeration<Flag, std::uint8_t>                          flags;                    // 0A0 - DATA
+		REX::EnumSet<Flag, std::uint8_t>                              flags;                    // 0A0 - DATA
 		std::uint8_t                                                  unk0A1;                   // 0A1 - more flags
-		stl::enumeration<ParentUseFlag, std::uint16_t>                parentUseFlags;           // 0A2 - PNAM
+		REX::EnumSet<ParentUseFlag, std::uint16_t>                    parentUseFlags;           // 0A2 - PNAM
 		ShortPoint                                                    fixedCenter;              // 0A4 - WCTR
 		BSTHashMap<std::uint32_t, BSTArray<NiPointer<TESObjectREFR>>> fixedPersistentRefMap;    // 0A8
 		BSTArray<NiPointer<TESObjectREFR>>                            mobilePersistentRefs;     // 0D8

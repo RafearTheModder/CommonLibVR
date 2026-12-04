@@ -4,7 +4,7 @@ namespace RE
 {
 	const NiRTTI* NiTimeController::GetRTTI() const
 	{
-		REL::Relocation<const NiRTTI*> rtti{ NiTimeController::Ni_RTTI };
+		static REL::Relocation<const NiRTTI*> rtti{ NiTimeController::Ni_RTTI };
 		return rtti.get();
 	}
 
@@ -97,5 +97,10 @@ namespace RE
 		using func_t = decltype(&NiTimeController::dtor);
 		static REL::Relocation<func_t> func{ RELOCATION_ID(69439, 70816) };
 		return func(this);
+	}
+
+	void NiTimeController::SetNext(NiTimeController* a_next)
+	{
+		next.reset(a_next);
 	}
 }

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "RE/B/BSTList.h"
+#include "RE/B/BSSimpleList.h"
 #include "RE/F/FormTypes.h"
 #include "RE/T/TESCondition.h"
 #include "RE/T/TESForm.h"
@@ -21,7 +21,7 @@ namespace RE
 			kAllowNoShots = 1 << 7
 		};
 
-		stl::enumeration<PathFlags, std::uint8_t> flags;  // 0
+		REX::EnumSet<PathFlags, std::uint8_t> flags;  // 0
 	};
 	static_assert(sizeof(PATH_DATA) == 0x1);
 

@@ -4,7 +4,7 @@ namespace RE
 {
 	Inventory3DManager* Inventory3DManager::GetSingleton()
 	{
-		REL::Relocation<Inventory3DManager**> singleton{ RELOCATION_ID(517051, 403559) };
+		static REL::Relocation<Inventory3DManager**> singleton{ RELOCATION_ID(517051, 403559) };
 		return *singleton;
 	}
 
@@ -55,5 +55,11 @@ namespace RE
 		using func_t = decltype(&Inventory3DManager::UnloadInventoryItem);
 		static REL::Relocation<func_t> func{ RELOCATION_ID(50886, 51759) };
 		return func(this);
+	}
+
+	void Inventory3DManager::SetMouseRotation(bool a_active)
+	{
+		static REL::Relocation<bool*> bMouseRotation{ RELOCATION_ID(519620, 406167) };
+		*bMouseRotation = a_active;
 	}
 }

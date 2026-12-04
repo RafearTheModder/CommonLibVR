@@ -20,13 +20,13 @@ namespace RE
 
 	PlayerCharacter* PlayerCharacter::GetSingleton()
 	{
-		REL::Relocation<NiPointer<PlayerCharacter>*> singleton{ RELOCATION_ID(517014, 403521) };
+		static REL::Relocation<NiPointer<PlayerCharacter>*> singleton{ RELOCATION_ID(517014, 403521) };
 		return singleton->get();
 	}
 
 	bool PlayerCharacter::IsGodMode()
 	{
-		REL::Relocation<bool*> singleton{ RELOCATION_ID(517711, 404238) };
+		static REL::Relocation<bool*> singleton{ RELOCATION_ID(517711, 404238) };
 		return *singleton;
 	}
 #ifndef SKYRIMVR
@@ -40,7 +40,7 @@ namespace RE
 	void PlayerCharacter::ActivatePickRef(VR_DEVICE a_device)
 	{
 		using func_t = decltype(&PlayerCharacter::ActivatePickRef);
-		REL::Relocation<func_t> func{ RELOCATION_ID(39471, 40548) };
+		static REL::Relocation<func_t> func{ RELOCATION_ID(39471, 40548) };
 		return func(this, a_device);
 	}
 #endif
@@ -231,7 +231,7 @@ namespace RE
 	void PlayerCharacter::StartGrabObject(VR_DEVICE a_device)
 	{
 		using func_t = decltype(&PlayerCharacter::StartGrabObject);
-		REL::Relocation<func_t> func{ RELOCATION_ID(39475, 40552) };
+		static REL::Relocation<func_t> func{ RELOCATION_ID(39475, 40552) };
 		return func(this, a_device);
 	}
 #endif
@@ -242,6 +242,15 @@ namespace RE
 		static REL::Relocation<func_t> func(RELOCATION_ID(39535, 40621));
 		return func(this);
 	}
+
+#ifdef SKYRIMVR
+	void PlayerCharacter::UpdateVRComfortCheck()
+	{
+		using func_t = decltype(&PlayerCharacter::UpdateVRComfortCheck);
+		static REL::Relocation<func_t> func{ REL::Offset(0x6B9AA0) };
+		return func(this);
+	}
+#endif
 
 	bool PlayerCharacter::CenterOnCell_Impl(const char* a_cellName, RE::TESObjectCELL* a_cell)
 	{

@@ -4,7 +4,7 @@ namespace RE
 {
 	BGSCreatedObjectManager* BGSCreatedObjectManager::GetSingleton()
 	{
-		REL::Relocation<BGSCreatedObjectManager**> singleton{ RELOCATION_ID(514172, 400320) };
+		static REL::Relocation<BGSCreatedObjectManager**> singleton{ RELOCATION_ID(514172, 400320) };
 		return *singleton;
 	}
 
@@ -20,5 +20,12 @@ namespace RE
 		using func_t = decltype(&BGSCreatedObjectManager::AddWeaponEnchantment);
 		static REL::Relocation<func_t> func{ RELOCATION_ID(35263, 36165) };
 		return func(this, a_effects);
+	}
+
+	void BGSCreatedObjectManager::DestroyEnchantment(EnchantmentItem* a_enchantment, bool a_isWeapon)
+	{
+		using func_t = decltype(&BGSCreatedObjectManager::DestroyEnchantment);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(35267, 36169) };
+		return func(this, a_enchantment, a_isWeapon);
 	}
 }

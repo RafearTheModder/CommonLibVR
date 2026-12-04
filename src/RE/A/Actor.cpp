@@ -10,6 +10,7 @@
 #include "RE/B/BSFaceGenNiNode.h"
 #include "RE/B/BShkbAnimationGraph.h"
 #include "RE/B/bhkCharacterController.h"
+#include "RE/C/CFilter.h"
 #include "RE/E/ExtraCanTalkToPlayer.h"
 #include "RE/E/ExtraFactionChanges.h"
 #include "RE/E/ExtraLeveledCreature.h"
@@ -133,11 +134,15 @@ namespace RE
 		xTalk->talk = a_talk;
 	}
 
-	void Actor::CastPermanentMagic(bool a_wornItemEnchantments, bool a_baseSpells, bool a_raceSpells, bool a_everyActorAbility)
+	NiPoint3 Actor::CalculateLOSLocation(ACTOR_LOS_LOCATION a_location)
 	{
-		using func_t = decltype(&Actor::CastPermanentMagic);
-		static REL::Relocation<func_t> func{ RELOCATION_ID(37804, 38753) };
-		return func(this, a_wornItemEnchantments, a_baseSpells, a_raceSpells, a_everyActorAbility);
+		NiPoint3 result;
+
+		using func_t = NiPoint3*(Actor*, NiPoint3&, ACTOR_LOS_LOCATION);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(36755, 37771) };
+		func(this, result, a_location);
+
+		return result;
 	}
 
 	bool Actor::CanAttackActor(Actor* a_actor)
@@ -185,6 +190,13 @@ namespace RE
 		return func(this, a_idle);
 	}
 
+	void Actor::CastPermanentMagic(bool a_wornItemEnchantments, bool a_baseSpells, bool a_raceSpells, bool a_everyActorAbility)
+	{
+		using func_t = decltype(&Actor::CastPermanentMagic);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(37804, 38753) };
+		return func(this, a_wornItemEnchantments, a_baseSpells, a_raceSpells, a_everyActorAbility);
+	}
+
 	void Actor::ClearArrested()
 	{
 		if (currentProcess && currentProcess->IsArrested()) {
@@ -195,6 +207,13 @@ namespace RE
 				procManager->StopCombatAndAlarmOnActor(this, true);
 			}
 		}
+	}
+
+	void Actor::ClearDeathState()
+	{
+		using func_t = decltype(&Actor::ClearDeathState);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(36605, 37613) };
+		return func(this);
 	}
 
 	void Actor::ClearExpressionOverride()
@@ -245,6 +264,13 @@ namespace RE
 		return func(this, a_updateWeight);
 	}
 
+	bool Actor::DoDamage(float a_healthDamage, Actor* a_source, bool a_dontAdjustDifficulty)
+	{
+		using func_t = decltype(&Actor::DoDamage);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(36345, 37335) };
+		return func(this, a_healthDamage, a_source, a_dontAdjustDifficulty);
+	}
+
 	void Actor::EnableAI(bool a_enable)
 	{
 		if (a_enable) {
@@ -281,6 +307,12 @@ namespace RE
 	{
 		auto obj = GetBaseObject();
 		return obj ? obj->As<TESNPC>() : nullptr;
+	}
+
+	float Actor::GetActorValueMax(ActorValue a_value) const
+	{
+		return GetPermanentActorValue(a_value) +
+		       GetActorValueModifier(ACTOR_VALUE_MODIFIER::kTemporary, a_value);
 	}
 
 	float Actor::GetActorValueModifier(ACTOR_VALUE_MODIFIER a_modifier, ActorValue a_value) const
@@ -363,7 +395,7 @@ namespace RE
 		return currentProcess ? currentProcess->GetCharController() : nullptr;
 	}
 
-	uint32_t Actor::GetCollisionFilterInfo(uint32_t& a_outCollisionFilterInfo)
+	void Actor::GetCollisionFilterInfo(CFilter& a_outCollisionFilterInfo)
 	{
 		using func_t = decltype(&Actor::GetCollisionFilterInfo);
 		static REL::Relocation<func_t> func{ RELOCATION_ID(36559, 37560) };
@@ -480,7 +512,7 @@ namespace RE
 	FIGHT_REACTION Actor::GetFactionReaction(Actor* a_other) const
 	{
 		using func_t = decltype(&Actor::GetFactionReaction);
-		REL::Relocation<func_t> func{ RELOCATION_ID(36658, 37666) };
+		static REL::Relocation<func_t> func{ RELOCATION_ID(36658, 37666) };
 		return func(this, a_other);
 	}
 
@@ -849,7 +881,7 @@ namespace RE
 	bool Actor::IsCombatTarget(Actor* a_other) const
 	{
 		using func_t = decltype(&Actor::IsCombatTarget);
-		REL::Relocation<func_t> func{ RELOCATION_ID(37618, 38571) };
+		static REL::Relocation<func_t> func{ RELOCATION_ID(37618, 38571) };
 		return func(this, a_other);
 	}
 
@@ -992,6 +1024,12 @@ namespace RE
 		return boolFlags.all(BOOL_FLAGS::kProtected);
 	}
 
+	bool Actor::IsRotationAllowed() const
+	{
+		bool result = false;
+		return GetGraphVariableBool("bAllowRotation", result) && result;
+	}
+
 	bool Actor::IsRunning() const
 	{
 		using func_t = decltype(&Actor::IsRunning);
@@ -1014,6 +1052,15 @@ namespace RE
 		}
 
 		return true;
+	}
+
+	bool Actor::IsStaggering() const
+	{
+		bool result = false;
+		if (GetGraphVariableBool("IsStaggering", result) && result)
+			return result;
+
+		return ActorState::IsStaggered();
 	}
 
 	bool Actor::IsSummoned() const noexcept
@@ -1046,6 +1093,13 @@ namespace RE
 		using func_t = decltype(&Actor::ProcessVATSAttack);
 		static REL::Relocation<func_t> func{ RELOCATION_ID(40230, 41233) };
 		return func(this, a_caster, a_hasTargetAnim, a_target, a_leftHand);
+	}
+
+	void Actor::RefreshEquippedActorValueCharge(const RE::TESForm* a_object, const RE::ExtraDataList* a_extraList, bool a_isLeft)
+	{
+		using func_t = decltype(&Actor::RefreshEquippedActorValueCharge);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(38752, 37803) };
+		return func(this, a_object, a_extraList, a_isLeft);
 	}
 
 	void Actor::RemoveAnimationGraphEventSink(BSTEventSink<BSAnimationGraphEvent>* a_sink) const

@@ -7,6 +7,7 @@
 namespace RE
 {
 	class TESObjectREFR;
+	class TESQuest;
 
 	// menuDepth = 12
 	// flags = kPausesGame | kAlwaysOpen | kUsesCursor | kAllowSaving
@@ -15,6 +16,7 @@ namespace RE
 	{
 	public:
 		inline static constexpr auto      RTTI = RTTI_Console;
+		inline static constexpr auto      VTABLE = VTABLE_Console;
 		constexpr static std::string_view MENU_NAME = "Console";
 
 		~Console() override;  // 00
@@ -25,6 +27,7 @@ namespace RE
 
 		static NiPointer<TESObjectREFR> GetSelectedRef();
 		static ObjectRefHandle          GetSelectedRefHandle();
+		static TESQuest*                GetCommandScriptParentQuest();
 
 		void SetSelectedRef(NiPointer<TESObjectREFR> a_refPtr);
 		void SetSelectedRef(TESObjectREFR* a_ref);

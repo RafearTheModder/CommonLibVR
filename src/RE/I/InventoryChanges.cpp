@@ -33,14 +33,14 @@ namespace RE
 	void InventoryChanges::GenerateLeveledListChanges()
 	{
 		using func_t = decltype(&InventoryChanges::GenerateLeveledListChanges);
-		REL::Relocation<func_t> func{ REL::ID(5370677424) };
+		static REL::Relocation<func_t> func{ REL::ID(5370677424) };
 		return func(this);
 	}
 
 	std::int16_t InventoryChanges::GetItemCount(RE::TESBoundObject* a_obj)
 	{
 		using func_t = decltype(&InventoryChanges::GetItemCount);
-		REL::Relocation<func_t> func{ REL::ID(5370704656) };
+		static REL::Relocation<func_t> func{ REL::ID(5370704656) };
 		return func(this, a_obj);
 	}
 #endif
@@ -76,6 +76,13 @@ namespace RE
 		return func(this);
 	}
 
+	RE::ExtraDataList* InventoryChanges::EnchantObject(RE::TESBoundObject* a_obj, RE::ExtraDataList* a_extraList, RE::EnchantmentItem* a_enchantment, uint16_t a_charge)
+	{
+		using func_t = decltype(&InventoryChanges::EnchantObject);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(15906, 16146) };
+		return func(this, a_obj, a_extraList, a_enchantment, a_charge);
+	}
+
 	std::uint32_t InventoryChanges::GetWornMask()
 	{
 		using func_t = decltype(&InventoryChanges::GetWornMask);
@@ -90,11 +97,18 @@ namespace RE
 		return func(this, a_entry, a_itemList);
 	}
 
-	void InventoryChanges::RemoveAllItems(TESObjectREFR* a_ref, TESObjectREFR* a_moveToRef, bool a_arg4, bool a_keepOwnership, bool a_arg6)
+	ObjectRefHandle InventoryChanges::RemoveItem(TESObjectREFR* a_ref, TESBoundObject* a_item, std::int32_t a_count, ITEM_REMOVE_REASON a_reason, ExtraDataList* a_extraDataList, TESObjectREFR* a_moveToRef, const NiPoint3& a_dropLoc, TESObjectREFR* a_dropRef)
+	{
+		using func_t = decltype(&InventoryChanges::RemoveItem);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(15821, 16059) };
+		return func(this, a_ref, a_item, a_count, a_reason, a_extraDataList, a_moveToRef, a_dropLoc, a_dropRef);
+	}
+
+	void InventoryChanges::RemoveAllItems(TESObjectREFR* a_ref, TESObjectREFR* a_moveToRef, bool a_stealing, bool a_keepOwnership, bool a_arg6)
 	{
 		using func_t = decltype(&InventoryChanges::RemoveAllItems);
 		static REL::Relocation<func_t> func{ RELOCATION_ID(15878, 441567) };
-		return func(this, a_ref, a_moveToRef, a_arg4, a_keepOwnership, a_arg6);
+		return func(this, a_ref, a_moveToRef, a_stealing, a_keepOwnership, a_arg6);
 	}
 
 	void InventoryChanges::SendContainerChangedEvent(ExtraDataList* a_itemExtraList, TESObjectREFR* a_fromRefr, TESForm* a_item, std::int32_t a_count)

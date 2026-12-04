@@ -19,7 +19,7 @@ namespace RE
 		explicit hkHalf(const float& a_val);
 
 		hkHalf& operator=(const float& a_val);
-				operator float() const;
+		operator float() const;
 
 	protected:
 		void                SetFloat(const float& a_val);
@@ -43,4 +43,7 @@ namespace RE
 		KEEP_FOR_RE()
 	};
 	static_assert(sizeof(hkUFloat8) == 0x1);
+
+	template <class E, class U>
+	using hkEnum = REX::EnumSet<E, U>;
 }

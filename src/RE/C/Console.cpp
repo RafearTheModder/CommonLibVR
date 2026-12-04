@@ -12,8 +12,14 @@ namespace RE
 
 	ObjectRefHandle Console::GetSelectedRefHandle()
 	{
-		REL::Relocation<ObjectRefHandle*> selectedRef{ RELOCATION_ID(519394, 504099) };
+		static REL::Relocation<ObjectRefHandle*> selectedRef{ RELOCATION_ID(519394, 504099) };
 		return *selectedRef;
+	}
+
+	TESQuest* Console::GetCommandScriptParentQuest()
+	{
+		static REL::Relocation<TESQuest**> quest{ RELOCATION_ID(0, 504093) };
+		return *quest;
 	}
 
 	void Console::SetSelectedRef(NiPointer<TESObjectREFR> a_refPtr)

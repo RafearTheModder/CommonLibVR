@@ -22,6 +22,7 @@
 
 namespace RE
 {
+	enum class ITEM_REMOVE_REASON;
 	enum class LOCK_LEVEL;
 	class hkpCollidable;
 	class Actor;
@@ -35,6 +36,7 @@ namespace RE
 	class BSFaceGenNiNode;
 	class BSFlattenedBoneTree;
 	class DialogueResponse;
+	class EnchantmentItem;
 	class Explosion;
 	class InventoryChanges;
 	class InventoryEntryData;
@@ -56,19 +58,11 @@ namespace RE
 	class TrapData;
 	class TrapEntry;
 	struct BGSDecalGroup;
+	struct BGSWorldLocation;
 	struct BSAnimationGraphEvent;
 	struct BSAnimationUpdateData;
+	struct DoorTeleportData;
 	struct REFR_LOCK;
-
-	enum class ITEM_REMOVE_REASON
-	{
-		kRemove,
-		kSteal,
-		kSelling,
-		kDropping,
-		kStoreInContainer,
-		kStoreInTeammate
-	};
 
 	struct OBJ_REFR
 	{
@@ -180,6 +174,7 @@ namespace RE
 
 				kDoesntLightLandscape = 1 << 17,
 
+				kTemp3D = 1 << 19,
 				kIgnoreFriendlyHits = 1 << 20,  // Actor
 
 				kNoAIAcquire = 1 << 25,
@@ -261,7 +256,7 @@ namespace RE
 		virtual bool                              UpdateInDialogue(DialogueResponse* a_response, bool a_unused);                                                                                                                                               // 4C
 		virtual BGSDialogueBranch*                GetExclusiveBranch() const;                                                                                                                                                                                  // 4D
 		virtual void                              SetExclusiveBranch(BGSDialogueBranch* a_branch);                                                                                                                                                             // 4E
-		virtual void                              PauseCurrentDialogue();                                                                                                                                                                                      // 4F
+		virtual void                              StopCurrentDialogue();                                                                                                                                                                                       // 4F
 		virtual void                              SetActorCause(ActorCause* a_cause);                                                                                                                                                                          // 50
 		virtual ActorCause*                       GetActorCause() const;                                                                                                                                                                                       // 51
 		virtual NiPoint3                          GetStartingAngle() const;                                                                                                                                                                                    // 52
@@ -386,6 +381,8 @@ namespace RE
 		static TESObjectREFR*           FindReferenceFor3D(NiAVObject* a_object3D);
 
 		bool                                    ActivateRef(TESObjectREFR* a_activator, std::uint8_t a_arg2, TESBoundObject* a_object, std::int32_t a_count, bool a_defaultProcessingOnly);
+		REFR_LOCK*                              AddLock();
+		DoorTeleportData*                       AddTeleport();
 		ModelReferenceEffect*                   ApplyArtObject(BGSArtObject* a_artObject, float a_duration = -1.0f, TESObjectREFR* a_facingRef = nullptr, bool a_faceTarget = false, bool a_attachToCamera = false, NiAVObject* a_attachNode = nullptr, bool a_interfaceEffect = false);
 		ShaderReferenceEffect*                  ApplyEffectShader(TESEffectShader* a_effectShader, float a_duration = -1.0f, TESObjectREFR* a_facingRef = nullptr, bool a_faceTarget = false, bool a_attachToCamera = false, NiAVObject* a_attachNode = nullptr, bool a_interfaceEffect = false);
 		bool                                    CanBeMoved();
@@ -415,10 +412,11 @@ namespace RE
 		BGSEncounterZone*                       GetEncounterZone() const;
 		BGSLocation*                            GetEditorLocation() const;
 		bool                                    GetEditorLocation(NiPoint3& a_outPos, NiPoint3& a_outRot, TESForm*& a_outWorldOrCell, TESObjectCELL* a_fallback);
+		EnchantmentItem*                        GetEnchantment() const;
 		std::optional<double>                   GetEnchantmentCharge() const;
 		TESFaction*                             GetFactionOwner();
 		ObjectRefHandle                         GetHandle();
-		float                                   GetHeadingAngle(const RE::NiPoint3& a_pos, bool a_abs);
+		float                                   GetHeadingAngle(const RE::NiPoint3& a_pos, bool a_abs) const;
 		float                                   GetHeight() const;
 		InventoryItemMap                        GetInventory();
 		InventoryItemMap                        GetInventory(std::function<bool(TESBoundObject&)> a_filter, bool a_noInit = false);
@@ -426,6 +424,8 @@ namespace RE
 		InventoryCountMap                       GetInventoryCounts();
 		InventoryCountMap                       GetInventoryCounts(std::function<bool(TESBoundObject&)> a_filter, bool a_noInit = false);
 		InventoryChanges*                       GetInventoryChanges(bool a_noInit = false);
+		[[nodiscard]] RE::InventoryEntryData*   GetInventoryItemAt(std::int32_t a_index, bool a_isViewingContainer = false) const;
+		[[nodiscard]] std::int32_t              GetInventoryItemCount(bool a_isViewingContainer = false, bool a_playable = true) const;
 		TESObjectREFR*                          GetLinkedRef(BGSKeyword* a_keyword);
 		REFR_LOCK*                              GetLock() const;
 		LOCK_LEVEL                              GetLockLevel() const;
@@ -446,6 +446,7 @@ namespace RE
 		float                                   GetWaterHeight() const;
 		float                                   GetWeight() const;
 		float                                   GetWeightInContainer();
+		BGSWorldLocation                        GetWorldLocation() const;
 		TESWorldSpace*                          GetWorldspace() const;
 		bool                                    HasCollision() const;
 		bool                                    HasContainer() const;
@@ -474,6 +475,7 @@ namespace RE
 		bool                                    IsOffLimits();
 		bool                                    IsPersistent() const;
 		bool                                    IsPointSubmergedMoreThan(const NiPoint3& a_pos, TESObjectCELL* a_cell, float a_waterLevel) const;
+		void                                    MoveRefToNewSpace(TESObjectCELL* a_interior, TESWorldSpace* a_world);
 		void                                    MoveTo(TESObjectREFR* a_target);
 		bool                                    MoveToNode(TESObjectREFR* a_target, const BSFixedString& a_nodeName);
 		bool                                    MoveToNode(TESObjectREFR* a_target, NiAVObject* a_node);
@@ -483,13 +485,15 @@ namespace RE
 		void                                    PlayAnimation(stl::zstring a_from, stl::zstring a_to);
 		void                                    PlayAnimation(NiControllerManager* a_manager, NiControllerSequence* a_toSeq, NiControllerSequence* a_fromSeq);
 		void                                    SetActivationBlocked(bool a_blocked);
+		void                                    SetAngle(const NiPoint3& a_angle);
 		void                                    SetCollision(bool a_enable);
 		bool                                    SetDisplayName(const BSFixedString& a_name, bool a_force);
 		void                                    SetEncounterZone(BGSEncounterZone* a_zone);
 		bool                                    SetMotionType(hkpMotion::MotionType a_motionType, bool a_allowActivate = true);
 		void                                    SetOwner(TESForm* a_owner);
 		void                                    SetPosition(float a_x, float a_y, float a_z);
-		void                                    SetPosition(NiPoint3 a_pos);
+		void                                    SetPosition(const NiPoint3& a_pos);
+		void                                    SetScale(float a_scale);
 		void                                    SetTemporary();
 
 		// members

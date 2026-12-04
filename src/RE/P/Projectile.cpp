@@ -8,7 +8,7 @@ namespace RE
 {
 	Projectile::Manager* Projectile::Manager::GetSingleton()
 	{
-		REL::Relocation<Manager**> singleton{ RELOCATION_ID(514313, 400473) };
+		static REL::Relocation<Manager**> singleton{ RELOCATION_ID(514313, 400473) };
 		return *singleton;
 	}
 
@@ -156,4 +156,13 @@ namespace RE
 
 		return LaunchArrow(a_result, a_shooter, a_ammo, a_weap, origin, angles);
 	}
+
+	void Projectile::Kill()
+	{
+		using func_t = decltype(&Projectile::Kill);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(42930, 44110) };
+
+		return func(this);
+	}
+
 }

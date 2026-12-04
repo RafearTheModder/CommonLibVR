@@ -6,9 +6,9 @@
 #include "RE/B/BSIntrusiveRefCounted.h"
 #include "RE/B/BSPointerHandle.h"
 #include "RE/B/BSResourceHandle.h"
+#include "RE/B/BSSimpleList.h"
 #include "RE/B/BSSoundHandle.h"
 #include "RE/B/BSTHashMap.h"
-#include "RE/B/BSTList.h"
 #include "RE/B/BSTSmartPointer.h"
 #include "RE/B/BSTTuple.h"
 #include "RE/M/Movement.h"
@@ -184,7 +184,7 @@ namespace RE
 		}
 
 		// members
-		stl::enumeration<VOICE_STATE, std::uint32_t>          voiceState;                                // 000
+		REX::EnumSet<VOICE_STATE, std::uint32_t>              voiceState;                                // 000
 		std::uint32_t                                         pad004;                                    // 004
 		TESShout*                                             currentShout;                              // 008
 		TESShout::VariationID                                 currentShoutVariation;                     // 010
@@ -212,7 +212,7 @@ namespace RE
 		std::uint32_t                                         pad0E4;                                    // 0E4
 		MagicItem*                                            reanimateSpell;                            // 0E8
 		Movement::TypeData                                    currentMovementType;                       // 0F0
-		stl::enumeration<FADE_STATE, std::uint32_t>           fadeState;                                 // 130
+		REX::EnumSet<FADE_STATE, std::uint32_t>               fadeState;                                 // 130
 		float                                                 fadeAlpha;                                 // 134
 		TESObjectREFR*                                        fadeTrigger;                               // 138
 		ObjectRefHandle                                       headTrackTarget[HEAD_TRACK_TYPE::kTotal];  // 140
@@ -360,7 +360,7 @@ namespace RE
 		bool                                                  fistsDrawn;                                // 46C
 		bool                                                  unk46D;                                    // 46D
 		bool                                                  unk46E;                                    // 46E
-		bool                                                  unk46F;                                    // 46F
+		bool                                                  allowRotation;                             // 46F
 		bool                                                  doorActivated;                             // 470
 		bool                                                  unk471;                                    // 471
 		bool                                                  aggroRadiusStarted;                        // 472

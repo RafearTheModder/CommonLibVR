@@ -2,6 +2,7 @@
 
 #include "RE/B/BGSDefaultObjectManager.h"
 #include "RE/B/BGSKeyword.h"
+#include "RE/B/BGSWorldLocation.h"
 #include "RE/B/BSFixedString.h"
 #include "RE/E/ExtraCharge.h"
 #include "RE/E/ExtraContainerChanges.h"
@@ -10,6 +11,7 @@
 #include "RE/E/ExtraFlags.h"
 #include "RE/E/ExtraLock.h"
 #include "RE/E/ExtraOwnership.h"
+#include "RE/E/ExtraPersistentCell.h"
 #include "RE/E/ExtraReferenceHandle.h"
 #include "RE/E/ExtraTextDisplayData.h"
 #include "RE/F/FormTraits.h"
@@ -61,6 +63,20 @@ namespace RE
 		using func_t = decltype(&TESObjectREFR::ActivateRef);
 		static REL::Relocation<func_t> func{ RELOCATION_ID(19369, 19796) };
 		return func(this, a_activator, a_arg2, a_object, a_count, a_defaultProcessingOnly);
+	}
+
+	REFR_LOCK* TESObjectREFR::AddLock()
+	{
+		using func_t = decltype(&TESObjectREFR::AddLock);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(19816, 20221) };
+		return func(this);
+	}
+
+	DoorTeleportData* TESObjectREFR::AddTeleport()
+	{
+		using func_t = decltype(&TESObjectREFR::AddTeleport);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(19809, 20214) };
+		return func(this);
 	}
 
 	ModelReferenceEffect* TESObjectREFR::ApplyArtObject(BGSArtObject* a_artObject, float a_duration, TESObjectREFR* a_facingRef, bool a_faceTarget, bool a_attachToCamera, NiAVObject* a_attachNode, bool a_interfaceEffect)
@@ -207,7 +223,7 @@ namespace RE
 	float TESObjectREFR::GetDistance(TESObjectREFR* a_other, bool a_disabledRefs, bool a_ignoreWorldspace) const
 	{
 		using func_t = decltype(&TESObjectREFR::GetDistance);
-		REL::Relocation<func_t> func{ RELOCATION_ID(19396, 19823) };
+		static REL::Relocation<func_t> func{ RELOCATION_ID(19396, 19823) };
 		return func(this, a_other, a_disabledRefs, a_ignoreWorldspace);
 	}
 
@@ -275,6 +291,24 @@ namespace RE
 		return GetEditorLocation2(a_outPos, a_outRot, a_outWorldOrCell, a_fallback);
 	}
 
+	EnchantmentItem* TESObjectREFR::GetEnchantment() const
+	{
+		auto xEnch = extraList.GetByType<ExtraEnchantment>();
+		if (xEnch && xEnch->enchantment) {
+			return xEnch->enchantment;
+		}
+
+		auto obj = GetObjectReference();
+		if (obj) {
+			auto ench = obj->As<TESEnchantableForm>();
+			if (ench) {
+				return ench->formEnchanting;
+			}
+		}
+
+		return nullptr;
+	}
+
 	std::optional<double> TESObjectREFR::GetEnchantmentCharge() const
 	{
 		std::optional<double> result;
@@ -318,7 +352,7 @@ namespace RE
 		return ObjectRefHandle(this);
 	}
 
-	float TESObjectREFR::GetHeadingAngle(const NiPoint3& a_pos, bool a_abs)
+	float TESObjectREFR::GetHeadingAngle(const NiPoint3& a_pos, bool a_abs) const
 	{
 		float theta = NiFastATan2(a_pos.x - GetPositionX(), a_pos.y - GetPositionY());
 		float heading = rad_to_deg(theta - GetAngleZ());
@@ -343,6 +377,7 @@ namespace RE
 
 		return height;
 	}
+
 	auto TESObjectREFR::GetInventory()
 		-> InventoryItemMap
 	{
@@ -445,6 +480,20 @@ namespace RE
 
 		auto xContChanges = extraList.GetByType<ExtraContainerChanges>();
 		return xContChanges ? xContChanges->changes : nullptr;
+	}
+
+	RE::InventoryEntryData* TESObjectREFR::GetInventoryItemAt(std::int32_t a_index, bool a_isViewingContainer) const
+	{
+		using func_t = decltype(&TESObjectREFR::GetInventoryItemAt);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(19273, 19699) };
+		return func(this, a_index, a_isViewingContainer);
+	}
+
+	std::int32_t TESObjectREFR::GetInventoryItemCount(bool a_isViewingContainer, bool a_playable) const
+	{
+		using func_t = decltype(&TESObjectREFR::GetInventoryItemCount);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(19274, 19700) };
+		return func(this, a_isViewingContainer, a_playable);
 	}
 
 	TESObjectREFR* TESObjectREFR::GetLinkedRef(BGSKeyword* a_keyword)
@@ -563,6 +612,27 @@ namespace RE
 		return func(this);
 	}
 
+	BGSWorldLocation TESObjectREFR::GetWorldLocation() const
+	{
+		BGSWorldLocation worldLocation;
+		worldLocation.space = nullptr;
+		worldLocation.pos = GetPosition();
+
+		if (parentCell) {
+			if (parentCell->IsInteriorCell() || !parentCell->worldSpace) {
+				worldLocation.space = parentCell;
+			}
+		} else {
+			if (auto xData = extraList.GetByType<ExtraPersistentCell>()) {
+				if (xData->persistentCell && xData->persistentCell->IsExteriorCell()) {
+					worldLocation.space = xData->persistentCell->worldSpace;
+				}
+			}
+		}
+
+		return worldLocation;
+	}
+
 	TESWorldSpace* TESObjectREFR::GetWorldspace() const
 	{
 		auto cell = parentCell;
@@ -598,7 +668,7 @@ namespace RE
 
 		for (const auto& keyword : a_keywords) {
 			hasKeyword = keyword && HasKeyword(keyword);
-			if (a_matchAll && !hasKeyword || hasKeyword) {
+			if ((a_matchAll && !hasKeyword) || hasKeyword) {
 				break;
 			}
 		}
@@ -617,7 +687,7 @@ namespace RE
 		a_keywordList->ForEachForm([&](TESForm* a_form) {
 			const auto keyword = a_form->As<BGSKeyword>();
 			hasKeyword = keyword && HasKeyword(keyword);
-			if (a_matchAll && !hasKeyword || hasKeyword) {
+			if ((a_matchAll && !hasKeyword) || hasKeyword) {
 				return BSContainer::ForEachResult::kStop;
 			}
 			return BSContainer::ForEachResult::kContinue;
@@ -766,6 +836,13 @@ namespace RE
 		return GetSubmergeLevel(a_pos.z, a_cell) >= a_waterLevel;
 	}
 
+	void TESObjectREFR::MoveRefToNewSpace(TESObjectCELL* a_interior, TESWorldSpace* a_world)
+	{
+		using func_t = decltype(&TESObjectREFR::MoveRefToNewSpace);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(19372, 19799) };
+		return func(this, a_interior, a_world);
+	}
+
 	void TESObjectREFR::MoveTo(TESObjectREFR* a_target)
 	{
 		assert(a_target);
@@ -858,6 +935,13 @@ namespace RE
 		extraList.SetExtraFlags(ExtraFlags::Flag::kBlockActivate, a_blocked);
 	}
 
+	void TESObjectREFR::SetAngle(const NiPoint3& a_angle)
+	{
+		using func_t = decltype(&TESObjectREFR::SetAngle);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(19359, 19786) };
+		return func(this, a_angle);
+	}
+
 	void TESObjectREFR::SetCollision(bool a_enable)
 	{
 		if (a_enable) {
@@ -920,9 +1004,18 @@ namespace RE
 		return SetPosition(NiPoint3(a_x, a_y, a_z));
 	}
 
-	void TESObjectREFR::SetPosition(NiPoint3 a_pos)
+	void TESObjectREFR::SetPosition(const NiPoint3& a_pos)
 	{
-		MoveTo_Impl(ObjectRefHandle(), GetParentCell(), GetWorldspace(), a_pos, data.angle);
+		using func_t = void(TESObjectREFR*, const NiPoint3&);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(19363, 19790) };
+		return func(this, a_pos);
+	}
+
+	void TESObjectREFR::SetScale(float a_scale)
+	{
+		using func_t = decltype(&TESObjectREFR::SetScale);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(19239, 19665) };
+		func(this, a_scale);
 	}
 
 	void TESObjectREFR::SetTemporary()

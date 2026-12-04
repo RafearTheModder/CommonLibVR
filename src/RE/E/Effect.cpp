@@ -31,6 +31,13 @@ namespace RE
 		       essentially_equal(effectItem.magnitude, a_mag) && effectItem.area == a_area && effectItem.duration == a_dur && essentially_equal(cost, a_cost);
 	}
 
+	void Effect::Copy(const Effect* a_other)
+	{
+		using func_t = decltype(&Effect::Copy);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(10909, 10997) };
+		return func(this, a_other);
+	}
+
 	float Effect::GetMagnitude() const
 	{
 		if (baseEffect->data.flags.any(EffectSetting::EffectSettingData::Flag::kNoMagnitude)) {
@@ -67,29 +74,17 @@ namespace RE
 		return func(this);
 	}
 
-	bool Effect::SetDuration(std::uint32_t duration)
+	void Effect::SetDuration(std::int32_t a_duration)
 	{
-		if (this->baseEffect->data.flags.all(EffectSetting::EffectSettingData::Flag::kNoDuration) || duration < 0) {
-			return false;
-		}
-
-		this->effectItem.duration = duration;
-
-		this->ResetCost();
-
-		return true;
+		using func_t = decltype(&Effect::SetDuration);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(10924, 11012) };
+		return func(this, a_duration);
 	}
 
-	bool Effect::SetMagnitude(float magnitude)
+	void Effect::SetMagnitude(float a_magnitude)
 	{
-		if (this->baseEffect->data.flags.all(EffectSetting::EffectSettingData::Flag::kNoMagnitude) || magnitude < 0.0F) {
-			return false;
-		}
-
-		this->effectItem.magnitude = magnitude;
-
-		this->ResetCost();
-
-		return true;
+		using func_t = decltype(&Effect::SetMagnitude);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(10920, 11008) };
+		return func(this, a_magnitude);
 	}
 }

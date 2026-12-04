@@ -30,14 +30,14 @@ namespace RE
 		{
 		public:
 			// members
-			BSFixedString                           eventID;             // 00
-			std::uint16_t                           inputKey;            // 08
-			std::uint16_t                           modifier;            // 08
-			std::int8_t                             indexInContext;      // 0C
-			bool                                    remappable;          // 0D
-			bool                                    linked;              // 0E
-			stl::enumeration<UEFlag, std::uint32_t> userEventGroupFlag;  // 10
-			std::uint32_t                           pad14;               // 14
+			BSFixedString                       eventID;             // 00
+			std::uint16_t                       inputKey;            // 08
+			std::uint16_t                       modifier;            // 08
+			std::int8_t                         indexInContext;      // 0C
+			bool                                remappable;          // 0D
+			bool                                linked;              // 0E
+			REX::EnumSet<UEFlag, std::uint32_t> userEventGroupFlag;  // 10
+			std::uint32_t                       pad14;               // 14
 		};
 		static_assert(sizeof(UserEventMapping) == 0x18);
 
@@ -78,6 +78,7 @@ namespace RE
 		constexpr bool            IsActivateControlsEnabled() const noexcept { return enabledControls.all(UEFlag::kActivate); }
 		constexpr bool            IsConsoleControlsEnabled() const noexcept { return enabledControls.all(UEFlag::kConsole); }
 		constexpr bool            IsFightingControlsEnabled() const noexcept { return enabledControls.all(UEFlag::kFighting); }
+		constexpr bool            IsJumpingControlsEnabled() const noexcept { return enabledControls.all(UEFlag::kJumping); }
 		constexpr bool            IsLookingControlsEnabled() const noexcept { return enabledControls.all(UEFlag::kLooking); }
 		constexpr bool            IsMenuControlsEnabled() const noexcept { return enabledControls.all(UEFlag::kMenu); }
 		constexpr bool            IsMainFourControlsEnabled() const noexcept { return enabledControls.all(UEFlag::kMainFour); }
@@ -88,19 +89,21 @@ namespace RE
 		constexpr bool            IsWheelZoomControlsEnabled() const noexcept { return enabledControls.all(UEFlag::kWheelZoom); }
 		void                      PopInputContext(InputContextID a_context);
 		void                      PushInputContext(InputContextID a_context);
-		void                      ToggleControls(UEFlag a_flags, bool a_enable);
+		void                      StoreControls();
+		void                      LoadStoredControls();
+		void                      ToggleControls(UEFlag a_flags, bool a_enable, bool a_storeState);
 
 		// members
-		InputContext*                                    controlMap[InputContextID::kTotal];  // 060
-		BSTArray<LinkedMapping>                          linkedMappings;                      // 0E8
-		BSTArray<InputContextID>                         contextPriorityStack;                // 100
-		stl::enumeration<UEFlag, std::uint32_t>          enabledControls;                     // 118
-		stl::enumeration<UEFlag, std::uint32_t>          unk11C;                              // 11C
-		std::int8_t                                      textEntryCount;                      // 120
-		bool                                             ignoreKeyboardMouse;                 // 121
-		bool                                             ignoreActivateDisabledEvents;        // 122
-		std::uint8_t                                     pad123;                              // 123
-		stl::enumeration<PC_GAMEPAD_TYPE, std::uint32_t> gamePadMapType;                      // 124
+		InputContext*                                controlMap[InputContextID::kTotal];  // 060
+		BSTArray<LinkedMapping>                      linkedMappings;                      // 0E8
+		BSTArray<InputContextID>                     contextPriorityStack;                // 100
+		REX::EnumSet<UEFlag, std::uint32_t>          enabledControls;                     // 118
+		REX::EnumSet<UEFlag, std::uint32_t>          storedControls;                      // 124
+		std::int8_t                                  textEntryCount;                      // 120
+		bool                                         ignoreKeyboardMouse;                 // 121
+		bool                                         ignoreActivateDisabledEvents;        // 122
+		std::uint8_t                                 pad123;                              // 123
+		REX::EnumSet<PC_GAMEPAD_TYPE, std::uint32_t> gamePadMapType;                      // 124
 	private:
 		KEEP_FOR_RE()
 	};

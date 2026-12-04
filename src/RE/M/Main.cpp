@@ -2,12 +2,13 @@
 
 #include "RE/N/NiCamera.h"
 #include "RE/N/NiSmartPointer.h"
+#include "RE/S/SceneGraph.h"
 
 namespace RE
 {
 	Main* Main::GetSingleton()
 	{
-		REL::Relocation<Main**> singleton{ RELOCATION_ID(516943, 403449) };
+		static REL::Relocation<Main**> singleton{ RELOCATION_ID(516943, 403449) };
 		return *singleton;
 	}
 
@@ -20,7 +21,7 @@ namespace RE
 
 	float Main::QFrameAnimTime()
 	{
-		REL::Relocation<float*> data{ RELOCATION_ID(516940, 403447) };
+		static REL::Relocation<float*> data{ RELOCATION_ID(516940, 403447) };
 		return *data;
 	}
 
@@ -31,9 +32,9 @@ namespace RE
 		return func();
 	}
 
-	Scenegraph* Main::WorldRootNode()
+	SceneGraph* Main::WorldRootNode()
 	{
-		REL::Relocation<NiPointer<Scenegraph>*> nodePtr{ RELOCATION_ID(517006, 403513) };
+		static REL::Relocation<NiPointer<SceneGraph>*> nodePtr{ RELOCATION_ID(517006, 403513) };
 		return nodePtr->get();
 	}
 
