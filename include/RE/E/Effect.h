@@ -36,6 +36,7 @@ namespace RE
 		bool          IsMatch(EffectSetting* a_base, float a_mag, std::uint32_t a_area, std::uint32_t a_dur, float a_cost);
 		void          SetDuration(std::int32_t a_duration);
 		void          SetMagnitude(float a_magnitude);
+		void          ResetCost();
 
 		// members
 		EffectItem     effectItem;  // 00 - EFIT

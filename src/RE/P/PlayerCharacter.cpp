@@ -18,6 +18,13 @@ namespace RE
 		return func(this, a_addThreshold);
 	}
 
+	float PlayerCharacter::GetDifficultyMultiplier(uint32_t difficulty, RE::ActorValue actorValue, bool isPlayer)
+	{
+		using func_t = decltype(&PlayerCharacter::GetDifficultyMultiplier);
+		REL::Relocation<func_t> func{ RELOCATION_ID(25920, 26503) };
+		return func(difficulty, actorValue, isPlayer);
+	}
+
 	PlayerCharacter* PlayerCharacter::GetSingleton()
 	{
 		static REL::Relocation<NiPointer<PlayerCharacter>*> singleton{ RELOCATION_ID(517014, 403521) };
@@ -287,6 +294,15 @@ namespace RE
 		using func_t = decltype(&PlayerCharacter::AddSkillExperience);
 		static REL::Relocation<func_t> func(RELOCATION_ID(39413, 40488));
 		return func(this, a_skill, a_experience);
+	}
+
+	void PlayerCharacter::ResetInsufficientWeaponChargeMessage(bool leftHand)
+	{
+		if (leftHand) {
+			this->playerFlags.shownWeapChargeLeftHand = false;
+		} else {
+			this->playerFlags.shownWeapChargeRightHand = false;
+		}
 	}
 
 	void PlayerCharacter::Unk_12A()

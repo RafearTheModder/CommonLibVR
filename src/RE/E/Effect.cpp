@@ -80,4 +80,11 @@ namespace RE
 		static REL::Relocation<func_t> func{ RELOCATION_ID(10920, 11008) };
 		return func(this, a_magnitude);
 	}
+
+	void Effect::ResetCost()
+	{
+		using func_t = decltype(&Effect::ResetCost);
+		static REL::Relocation<func_t> func{ RELOCATION_ID(10932, 11021) };
+		return func(this);
+	}
 }

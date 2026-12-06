@@ -416,8 +416,8 @@ namespace RE
 			bool unk2_7: 1;                         // 2:7
 			bool isInThirdPersonMode: 1;            // 3:0
 			bool unk3_1: 1;                         // 3:1
-			bool unk3_2: 1;                         // 3:2
-			bool unk3_3: 1;                         // 3:3
+			bool shownWeapChargeLeftHand: 1;        // 3:2
+			bool shownWeapChargeRightHand: 1;       // 3:3
 			bool target3DDistant: 1;                // 3:4 - Distance from object in crosshair > 1000
 			bool isInCombat: 1;                     // 3:5
 			bool attemptedYieldInCurrentCombat: 1;  // 3:6 - Set when yielding to guard for arrest dialogue, prevents multiple arrest dialogues
@@ -710,6 +710,7 @@ namespace RE
 		SKYRIM_REL_VR_VIRTUAL void                        ClearAllCrimeGold(TESFaction* a_faction);                        // 12D
 		SKYRIM_REL_VR_VIRTUAL void                        Unk_12E(void);                                                   // 12E - { return 0; }
 
+		static float            GetDifficultyMultiplier(uint32_t difficulty, RE::ActorValue actorValue, bool isPlayer);
 		static PlayerCharacter* GetSingleton();
 		static bool             IsGodMode();
 
@@ -749,6 +750,7 @@ namespace RE
 		// blocking menu (container/barter/training/gift) is open. No-op outside VR.
 		void UpdateVRComfortCheck();
 		void UsePoisonFromInventory(AlchemyItem* a_poison);
+		void ResetInsufficientWeaponChargeMessage(bool leftHand);
 
 		RUNTIME_CAST_ACCESSOR_VERSIONED_VR(BSTEventSource<BGSActorCellEvent>, AsBGSActorCellEventSource, SKSE::RUNTIME_SSE_1_6_629, 0x2D0, 0x2E8, 0x2D8)
 

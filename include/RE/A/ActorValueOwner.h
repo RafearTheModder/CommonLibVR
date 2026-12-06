@@ -24,6 +24,7 @@ namespace RE
 
 		[[nodiscard]] float GetArmorRatingSkillMultiplier(float a_skillLevel) const;
 		[[nodiscard]] float GetClampedActorValue(ActorValue a_akValue) const;
+		[[nodiscard]] float GetDualCastingEffectiveness(float a_cost) const;
 
 		void DamageActorValue(ActorValue a_akValue, float a_value);
 		void RestoreActorValue(ActorValue a_akValue, float a_value);

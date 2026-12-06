@@ -16,6 +16,7 @@ namespace RE
 	class BGSSaveFormBuffer;
 	class TESBoundObject;
 	class TESFile;
+	class ExtraDataList;
 	struct FORM;
 	struct FORM_GROUP;
 
@@ -354,6 +355,8 @@ namespace RE
 		[[nodiscard]] bool IsSoulGem() const noexcept { return Is(FormType::SoulGem); }
 		[[nodiscard]] bool IsWeapon() const noexcept { return Is(FormType::Weapon); }
 
+		EnchantmentItem* GetEnchantment(ExtraDataList* extraDataList);
+		std::uint16_t    GetMaximumCharge(ExtraDataList* extraDataList) const;
 		void SetFile(TESFile* a_file);
 		void SetPlayerKnows(bool a_known);
 

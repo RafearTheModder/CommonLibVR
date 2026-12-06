@@ -17,6 +17,13 @@ namespace RE
 		return func(this, a_akValue);
 	}
 
+	float ActorValueOwner::GetDualCastingEffectiveness(float a_cost) const
+	{
+		using func_t = decltype(&ActorValueOwner::GetDualCastingEffectiveness);
+		REL::Relocation<func_t> func(RELOCATION_ID(25931, 26518));
+		return func(this, a_cost);
+	}
+
 	void ActorValueOwner::DamageActorValue(ActorValue a_akValue, float a_value)
 	{
 		auto avi = ActorValueList::GetActorValueInfo(a_akValue);

@@ -513,6 +513,8 @@ namespace RE
 		void                                    AddCastPower(SpellItem* a_power);
 		void                                    AddDeathItems();
 		bool                                    AddSpell(SpellItem* a_spell);
+		float                                   AdjustHealthDamageToDifficulty(float a_damage, float a_onlyReduceDamage) const;
+		bool                                    CanBeKilledBy(Actor* a_attacker) const;
 		void                                    AddToFaction(TESFaction* a_faction, std::int8_t a_rank);
 		void                                    AddWornOutfit(BGSOutfit* a_outfit, bool a_forceUpdate);
 		void                                    AllowBleedoutDialogue(bool a_canTalk);
@@ -548,7 +550,10 @@ namespace RE
 		[[nodiscard]] const TESNPC*             GetActorBase() const;
 		[[nodiscard]] float                     GetActorValueMax(ActorValue a_value) const;
 		[[nodiscard]] float                     GetActorValueModifier(ACTOR_VALUE_MODIFIER a_modifier, ActorValue a_value) const;
-		[[nodiscard]] float                     GetAimAngle() const;
+		void                                    HandleActorValueModified(ActorValue actorValue, float oldValue, float deltaValue, Actor* source);
+		void                                    ModifyActorValue(ACTOR_VALUE_MODIFIER a_modifier, ActorValue a_actorValue, float a_value, Actor* a_source);
+		void                                    RemoveActorValueModifiers(stl::enumeration<ActorValue, std::uint32_t> actorValue);
+ 		[[nodiscard]] float                     GetAimAngle() const;
 		[[nodiscard]] float                     GetAimHeading() const;
 		[[nodiscard]] float                     GetAttackChance(Actor* a_targ, RE::BGSAttackData* a_atkData) const;
 		float                                   GetAttackReach() const;
@@ -694,6 +699,7 @@ namespace RE
 		void                                    VisitSpells(ForEachSpellVisitor& a_visitor);
 		[[nodiscard]] std::uint8_t              WhoIsCasting();
 		bool                                    WouldBeStealing(const TESObjectREFR* a_target) const;
+		void                                    SetSelectedSpell(MagicSystem::CastingSource castingSource, MagicItem* selectedSpell);
 
 		struct ACTOR_RUNTIME_DATA
 		{
